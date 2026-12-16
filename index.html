@@ -37,7 +37,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 html{background:#eceef5}
-#stage{position:fixed;top:0;left:0;width:100vw;height:var(--vh,100lvh)}
+html,body{min-height:calc(100% + env(safe-area-inset-bottom))}
+#stage{position:fixed;top:0;left:0;width:100vw;height:max(var(--vh,100lvh),100lvh)}
 #sketch,#pins{height:var(--vh,100lvh)!important;bottom:auto!important}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
 #sketch{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none}
@@ -396,7 +397,8 @@ body.presenting header,body.presenting #bar,body.presenting #panel,body.presenti
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 // Hauteur réelle de l'écran : en appli installée sur iPhone, innerHeight oublie la bande du bas.
 let _vh=window.innerHeight;const VH=()=>_vh;
-function measureVH(){let h=Math.max(window.innerHeight,document.documentElement.clientHeight);
+const sonde=document.createElement('div');sonde.style.cssText='position:fixed;top:0;left:0;width:0;height:100lvh;visibility:hidden;pointer-events:none';document.documentElement.appendChild(sonde);
+function measureVH(){let h=Math.max(window.innerHeight,document.documentElement.clientHeight,sonde.offsetHeight);
   if(navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches){const land=matchMedia('(orientation: landscape)').matches,a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height);h=Math.max(h,land?b:a)}
   _vh=h;document.documentElement.style.setProperty('--vh',h+'px')}
 measureVH();addEventListener('orientationchange',()=>setTimeout(()=>{measureVH();resize()},300));
@@ -429,7 +431,9 @@ const skyTex={};
 function gradient(top,bottom){const k=top+bottom;if(skyTex[k])return skyTex[k];const c=document.createElement('canvas');c.width=2;c.height=256;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,top);g.addColorStop(1,bottom);x.fillStyle=g;x.fillRect(0,0,2,256);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return skyTex[k]=t}
 const BGS={auto:['Auto',null],blanc:['Blanc','#ffffff'],clair:['Gris','#ededeb'],ciel:['Ciel',['#a9c9e8','#eef3f6']],aube:['Aube',['#f3c9a8','#f6efe6']],sombre:['Nuit','#17191c']};
 function sceneBg(){let v=BGS[S.env.bg]?.[1];if(!v)v=ST().bg||(isDark()?'#1c1c1c':'#ededeb');
-  scene.background=Array.isArray(v)?gradient(v[0],v[1]):new THREE.Color(v);req()}
+  scene.background=Array.isArray(v)?gradient(v[0],v[1]):new THREE.Color(v);
+  // la bande que l'iPhone laisse parfois en bas prend la couleur du bas de la scène : elle ne se voit plus
+  const bas=Array.isArray(v)?v[1]:v;document.documentElement.style.background=bas;document.body.style.background=bas;req()}
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 
 function resize(){measureVH();const w=innerWidth,h=VH();renderer.setSize(w,h);persp.aspect=w/h;persp.updateProjectionMatrix();orthoFrustum();sk.width=w*devicePixelRatio;sk.height=h*devicePixelRatio;redrawSketch();req()}
@@ -1589,7 +1593,7 @@ function loop(t){
 }
 new MutationObserver(()=>applyStyle()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyStyle());
-addEventListener('resize',resize);
+addEventListener('resize',resize);addEventListener('pageshow',()=>setTimeout(resize,200));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(resize,200)});document.addEventListener('focusout',()=>setTimeout(resize,350));
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 const standalone=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone;
