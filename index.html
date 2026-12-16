@@ -5,175 +5,210 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>CoLabBau</title>
 <meta name="claude:search" content="CoLabBau est une visionneuse 3D web pour la coordination et la concertation autour de projets d'architecture et d'urbanisme, dans l'esprit de Modelo. On y ouvre une maquette IFC ou GLB, on fait des coupes et des vues axonométriques, on masque des calques, on se promène, on enregistre des points de vue, on annote, on dessine et on discute. Style graphique suisse épuré, noir et blanc avec un accent rouge.">
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%229%22 fill=%22%23e30613%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e4e4e4,#2c2c2c);--soft:light-dark(#f4f4f2,#1b1b1b);--scene:light-dark(#efefec,#1c1c1c);--red:#e30613}
+:root{color-scheme:light dark;
+--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#6a6a6a,#a0a0a0);--line:light-dark(#e6e6e6,#333333);
+--surface:light-dark(#ffffff,#1e1e1e);--surface-2:light-dark(#f2f2f2,#2a2a2a);--glass:light-dark(rgba(255,255,255,.78),rgba(30,30,30,.78));
+--scene:light-dark(#ededeb,#1a1a1a);--red:#e30613;--on:light-dark(#111111,#f2f2f2);--on-ink:light-dark(#ffffff,#111111);
+--r-champ:10px;--r-bouton:14px;--r-panneau:18px;--r-carte:22px;
+--sh-b:0 0 0 1px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.08),0 6px 16px -6px rgba(0,0,0,.28);
+--sh-p:0 0 0 1px rgba(0,0,0,.08),0 22px 50px -18px rgba(0,0,0,.36),0 6px 16px -8px rgba(0,0,0,.18);
+--blur:blur(14px) saturate(1.3);--f:"Geist",-apple-system,"Helvetica Neue",Arial,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--scene);color:var(--ink);font:15px/1.45 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--scene);color:var(--ink);font:15px/1.45 var(--f);overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none;padding:0}
+button{cursor:pointer;border:0;background:none;padding:0;transition:background .18s,color .18s,transform .15s,box-shadow .18s}
+button:active{transform:scale(.96)}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.glass{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
 
-<style>
 #stage{position:fixed;inset:0}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
 #sketch{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none}
 #sketch.on{pointer-events:auto;cursor:crosshair}
 #pins{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.pin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;pointer-events:auto;box-shadow:0 0 0 3px #fff}
-.bubble{position:absolute;max-width:240px;background:var(--bg);border:1px solid var(--ink);padding:8px 10px;font-size:13px;transform:translate(16px,-50%);pointer-events:auto}
-.bubble b{display:block;font-size:12px}
+.pin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50% 50% 50% 4px;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;pointer-events:auto;box-shadow:0 0 0 2.5px #fff,0 4px 10px -2px rgba(0,0,0,.35);cursor:pointer}
+.bubble{position:absolute;max-width:240px;background:var(--surface);border-radius:var(--r-bouton);box-shadow:var(--sh-p);padding:9px 12px;font-size:13px;transform:translate(18px,-50%);pointer-events:auto}
+.bubble b{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+
+header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px;pointer-events:none}
+header>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:var(--r-bouton);box-shadow:var(--sh-b)}
+.brand .logo{width:30px;height:30px;border-radius:9px;background:var(--red);display:grid;place-items:center;color:#fff;flex:none}
+.brand .logo svg{width:18px;height:18px;stroke-width:2}
+.brand h1{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.brand p{margin:1px 0 0;font-size:12px;color:var(--mute)}
+.tr{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;font-weight:600;font-size:13.5px;border-radius:var(--r-bouton);box-shadow:var(--sh-b)}
+.btn svg.i{width:18px;height:18px}
+.btn:hover{background:var(--surface)}
+.btn.dark{background:var(--on);color:var(--on-ink)}
+#mode{position:fixed;left:12px;bottom:92px;font-size:12px;font-weight:500;padding:6px 12px;border-radius:999px;box-shadow:var(--sh-b);max-width:calc(100vw - 24px)}
+#toast{position:fixed;left:50%;top:76px;transform:translateX(-50%) translateY(-6px);background:var(--on);color:var(--on-ink);padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:600;box-shadow:0 10px 30px -8px rgba(0,0,0,.45);opacity:0;transition:opacity .22s,transform .22s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:600px){.brand p{display:none}header{padding:8px}.btn span{display:none}.btn{padding:0 12px}}
+
+#bar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:2px;padding:5px;border-radius:var(--r-carte);box-shadow:var(--sh-p);max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
+#bar::-webkit-scrollbar{display:none}
+#bar button{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:62px;height:58px;padding:0 8px;font-size:11.5px;font-weight:500;border-radius:var(--r-bouton);color:var(--ink)}
+#bar button:hover{background:rgba(0,0,0,.06)}
+#bar button.on{background:var(--on);color:var(--on-ink)}
+#bar .sep{flex:none;width:1px;margin:10px 3px;background:var(--line)}
+@media(max-width:600px){#bar{left:8px;right:8px;transform:none;bottom:8px}#mode{bottom:84px;left:8px}}
+
+#panel{position:fixed;top:12px;right:12px;bottom:88px;width:350px;border-radius:var(--r-carte);box-shadow:var(--sh-p);display:none;flex-direction:column;overflow:hidden}
+#panel.on{display:flex;animation:pin .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes pin{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+#panel .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 14px 8px 18px}
+#panel .hd h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
+#panel .hd button{width:34px;height:34px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center}
+#panel .hd button svg{width:16px;height:16px}
+#panel .bd{overflow-y:auto;overscroll-behavior:contain;padding:6px 18px 18px;flex:1}
+.grip{display:none}
+@media(max-width:600px){#panel{left:0;right:0;top:auto;bottom:0;width:auto;height:56vh;border-radius:var(--r-carte) var(--r-carte) 0 0;z-index:5}
+#panel.on{animation:sheet .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes sheet{from{transform:translateY(30%);opacity:.5}to{transform:none;opacity:1}}
+.grip{display:block;width:40px;height:5px;border-radius:3px;background:rgba(0,0,0,.45);margin:8px auto 0}}
+.lab{font-size:12px;font-weight:500;color:var(--mute);margin:16px 0 7px}
+.lab:first-child{margin-top:4px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:3px;border-radius:12px;background:var(--surface-2)}
+.seg button{min-height:38px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:500;border-radius:var(--r-champ);color:var(--mute)}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.04)}
+.full{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;border-radius:12px;background:var(--surface-2);font-weight:600;font-size:14px;margin-top:10px}
+.full:hover{background:var(--line)}
+.full.red{background:var(--red);color:#fff}
+.full.red:hover{filter:brightness(1.08);background:var(--red)}
+.full svg.i{width:18px;height:18px}
+input[type=range]{width:100%;accent-color:var(--red);height:32px}
+.sw{display:flex;align-items:center;gap:10px;min-height:42px;font-size:14px}
+.sw input,.ly input{width:18px;height:18px;accent-color:var(--red);margin:0}
+.ly{display:grid;grid-template-columns:22px 10px 1fr auto auto;align-items:center;gap:10px;min-height:42px;padding:0 8px;margin:0 -8px;border-radius:var(--r-champ);font-size:14px}
+.ly:hover{background:var(--surface-2)}
+.ly .c{width:10px;height:10px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.ly small{color:var(--mute);font-size:12px}
+.ly button{font-size:12px;font-weight:500;color:var(--mute);padding:5px 9px;border-radius:999px}
+.ly button:hover{background:var(--surface);color:var(--ink)}
+.vw{display:grid;grid-template-columns:92px 1fr auto;gap:12px;align-items:center;padding:8px;margin:0 -8px;border-radius:var(--r-bouton);cursor:pointer}
+.vw:hover{background:var(--surface-2)}
+.vw img{width:92px;height:58px;object-fit:cover;background:var(--surface-2);display:block;border-radius:var(--r-champ)}
+.vw b{display:block;font-size:14px;font-weight:600}
+.vw small{color:var(--mute);font-size:12px}
+.vw .x{width:32px;height:32px;border-radius:50%;color:var(--mute);display:grid;place-items:center}
+.vw .x:hover{background:var(--surface);color:var(--ink)}
+.vw .x svg{width:15px;height:15px}
+.nt{padding:10px 8px;margin:0 -8px;border-radius:var(--r-bouton);display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:14px;cursor:pointer}
+.nt:hover{background:var(--surface-2)}
+.nt .n{width:22px;height:22px;border-radius:50% 50% 50% 3px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.nt small{color:var(--mute);font-size:12px;display:block}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 6px}
+.demo{font-size:12px;color:var(--mute);background:var(--surface-2);border-radius:var(--r-champ);padding:8px 10px;margin:0 0 12px}
+.msgs{display:flex;flex-direction:column;gap:10px}
+.msg{background:var(--surface-2);border-radius:16px 16px 16px 6px;padding:9px 12px;max-width:92%}
+.msg.me{align-self:flex-end;background:var(--on);color:var(--on-ink);border-radius:16px 16px 6px 16px}
+.msg.me small{color:inherit;opacity:.7}
+.msg b{font-size:12.5px;font-weight:600}.msg small{color:var(--mute);font-size:11.5px;margin-left:6px}
+.msg p{margin:2px 0 0;font-size:14px}
+.msg button{font-size:12px;font-weight:600;color:var(--red);margin-top:6px;display:inline-flex;align-items:center;gap:5px}
+.msg.me button{color:inherit}
+.msg button svg{width:14px;height:14px}
+.compose{padding:10px 14px 14px;display:none;gap:8px;flex-direction:column;border-top:1px solid var(--line)}
+.compose.on{display:flex}
+.compose .in{display:flex;gap:8px;align-items:flex-end}
+.compose textarea{flex:1;min-height:44px;max-height:120px;border:1px solid var(--line);border-radius:22px;padding:11px 16px;font-size:16px;resize:none;background:var(--surface);outline:none}
+.compose textarea:focus{border-color:var(--mute)}
+.compose .send{width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;flex:none}
+.compose .send svg{width:18px;height:18px}
+.compose label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.compose input{width:16px;height:16px;accent-color:var(--red);margin:0}
+
+#drawbar,#walkpad{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;display:none}
+#drawbar{gap:2px;padding:5px;border-radius:var(--r-carte);box-shadow:var(--sh-p)}
+#drawbar.on{display:flex}
+#drawbar button{min-height:44px;padding:0 12px;font-size:13px;font-weight:500;border-radius:var(--r-bouton);display:flex;align-items:center;gap:6px}
+#drawbar button:hover{background:rgba(0,0,0,.06)}
+#drawbar button svg{width:18px;height:18px}
+#drawbar .dot{width:44px;justify-content:center;padding:0}
+#drawbar .dot span{width:18px;height:18px;border-radius:50%;display:block}
+#drawbar .dot.on span{box-shadow:0 0 0 2.5px var(--surface),0 0 0 4.5px var(--ink)}
+#drawbar .save{background:var(--red);color:#fff}
+#drawbar .save:hover{background:var(--red);filter:brightness(1.08)}
+#walkpad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:6px}
+#walkpad.on{display:grid}
+#walkpad button{border-radius:var(--r-bouton);box-shadow:var(--sh-b);display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:none}
+#walkpad button svg{width:22px;height:22px}
+#walkpad .f{grid-column:2}#walkpad .l{grid-row:2;grid-column:1}#walkpad .b{grid-row:2;grid-column:2}#walkpad .r{grid-row:2;grid-column:3}
+@media(max-width:600px){#drawbar,#walkpad{bottom:84px}#drawbar{max-width:calc(100vw - 16px);overflow-x:auto}#drawbar button span{display:none}}
+
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;place-items:center;padding:16px;z-index:10}
+#dlg.on{display:grid;animation:fade .18s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#dlg form{background:var(--surface);border-radius:var(--r-carte);box-shadow:var(--sh-p);width:min(420px,100%);padding:20px}
+#dlg h3{margin:0 0 6px;font-size:17px;font-weight:700}
+#dlg label{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:12px}
+#dlg input,#dlg textarea{width:100%;border:1px solid var(--line);border-radius:var(--r-champ);background:var(--surface-2);padding:10px 12px;font-size:16px;margin-top:5px;outline:none}
+#dlg input:focus,#dlg textarea:focus{border-color:var(--mute);background:var(--surface)}
+#dlg .row{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+#dlg .row button{min-height:44px;padding:0 18px;border-radius:12px;font-weight:600;background:var(--surface-2)}
+#dlg .row button[type=submit]{background:var(--on);color:var(--on-ink)}
+#load{position:fixed;inset:0;display:none;place-items:center;background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:9}
+#load.on{display:grid}
+#loadt{background:var(--surface);padding:12px 18px;border-radius:999px;box-shadow:var(--sh-p);font-weight:600;font-size:14px}
 </style>
+</head>
+<body>
+
 <div id="stage"></div>
 <canvas id="sketch"></canvas>
 <div id="pins"></div>
 
-<style>
-header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 16px;pointer-events:none}
-header>*{pointer-events:auto}
-.brand{background:var(--bg);padding:10px 14px;border-left:4px solid var(--red)}
-.brand h1{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
-.brand p{margin:2px 0 0;font-size:12px;color:var(--mute)}
-.tr{display:flex;gap:6px}
-.btn{background:var(--bg);border:1px solid var(--ink);min-height:40px;padding:0 14px;font-weight:500;font-size:13px}
-.btn.dark{background:var(--ink);color:var(--bg)}
-#mode{position:fixed;left:16px;bottom:84px;background:var(--bg);font-size:12px;padding:4px 8px;border:1px solid var(--line)}
-@media(max-width:600px){.brand p{display:none}.brand{padding:8px 12px}header{padding:8px}.btn{padding:0 10px}}
-#toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
-#toast.on{opacity:1}
-</style>
 <header>
-  <div class="brand"><h1>CoLabBau</h1><p id="proj">Îlot de démonstration · données fictives</p></div>
+  <div class="brand glass"><span class="logo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l8-5 8 5v10H4z"/><path d="M9 19v-6h6v6"/></svg></span><div><h1>CoLabBau</h1><p id="proj">Îlot de démonstration · données fictives</p></div></div>
   <div class="tr">
-    <button class="btn" id="fit" title="Recadrer sur la maquette">Recadrer</button>
-    <button class="btn dark" id="imp">Importer</button>
+    <button class="btn glass" id="fit" title="Recadrer sur la maquette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg><span>Recadrer</span></button>
+    <button class="btn dark" id="imp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>Importer</span></button>
     <input type="file" id="file" accept=".ifc,.glb,.gltf" hidden multiple>
   </div>
 </header>
-<div id="mode">Perspective</div>
+<div id="mode" class="glass">Perspective</div>
 <div id="toast"></div>
 
-<style>
-#bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;background:var(--bg);border:1px solid var(--ink);max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
-#bar::-webkit-scrollbar{display:none}
-#bar button{flex:none;min-height:48px;padding:0 14px;font-size:13px;font-weight:500;border-right:1px solid var(--line);white-space:nowrap}
-#bar button:last-child{border-right:0}
-#bar button.on{background:var(--ink);color:var(--bg)}
-#bar button.act{color:var(--red)}
-#bar i{font-style:normal;display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
-@media(max-width:600px){#bar{left:8px;right:8px;transform:none;bottom:8px}#mode{bottom:68px;left:8px}}
-</style>
-<nav id="bar">
-  <button data-p="vues">Vues</button>
-  <button data-p="coupe">Coupe</button>
-  <button data-p="style">Style</button>
-  <button data-p="calques">Calques</button>
-  <button data-t="walk">Promenade</button>
-  <button data-t="note">Note</button>
-  <button data-t="draw">Croquis</button>
-  <button data-p="notes">Annotations</button>
-  <button data-p="tchat">Tchat</button>
+<nav id="bar" class="glass">
+  <button data-p="vues"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Vues</button>
+  <button data-p="coupe"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4-8 4z"/><path d="M4 8v8l8 4 8-4V8"/><path d="M2 13h20" stroke-dasharray="2.5 2.5"/></svg>Coupe</button>
+  <button data-p="style"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>Style</button>
+  <button data-p="calques"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>Calques</button>
+  <span class="sep"></span><button data-t="walk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="4" r="1.8"/><path d="M9 21l2.2-6.2M11.2 14.8l2.8 2.7V21M8 11.5l3-3.3 3.3.8 2 3"/><path d="M11 8.2l.2 6.6"/></svg>Promenade</button>
+  <button data-t="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Note</button>
+  <button data-t="draw"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.2-1L19 8.2 15.8 5 5 15.8z"/><path d="M13.8 7l3.2 3.2"/></svg>Croquis</button>
+  <span class="sep"></span><button data-p="notes"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8" fill="currentColor"/><circle cx="4.5" cy="12" r=".8" fill="currentColor"/><circle cx="4.5" cy="18" r=".8" fill="currentColor"/></svg>Annotations</button>
+  <button data-p="tchat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg>Tchat</button>
 </nav>
 
-<style>
-#panel{position:fixed;top:14px;right:16px;bottom:80px;width:340px;background:var(--bg);border:1px solid var(--ink);display:none;flex-direction:column}
-#panel.on{display:flex}
-#panel .hd{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
-#panel .hd h2{margin:0;font-size:17px;font-weight:700}
-#panel .hd button{width:40px;height:40px;font-size:22px;line-height:1}
-#panel .bd{overflow-y:auto;padding:14px 16px 18px;flex:1}
-@media(max-width:600px){#panel{left:0;right:0;top:auto;bottom:64px;width:auto;height:52vh;border-width:1px 0}}
-.lab{font-size:12px;color:var(--mute);margin:16px 0 6px}
-.lab:first-child{margin-top:0}
-.seg{display:flex;flex-wrap:wrap;border:1px solid var(--ink)}
-.seg button{flex:1 1 auto;min-height:40px;padding:0 10px;font-size:13px;border-right:1px solid var(--line)}
-.seg button:last-child{border-right:0}
-.seg button.on{background:var(--ink);color:var(--bg)}
-.full{width:100%;min-height:44px;border:1px solid var(--ink);font-weight:500;font-size:14px;margin-top:10px}
-.full.red{background:var(--red);border-color:var(--red);color:#fff}
-input[type=range]{width:100%;accent-color:var(--red);height:32px}
-.row{display:flex;align-items:center;gap:10px}
-.row span{font-size:13px}
-.sw{display:flex;align-items:center;gap:10px;min-height:40px;font-size:14px}
-.sw input{width:20px;height:20px;accent-color:var(--red)}
-.ly{display:grid;grid-template-columns:22px 12px 1fr auto auto;align-items:center;gap:10px;min-height:40px;border-bottom:1px solid var(--line);font-size:14px}
-.ly input{width:18px;height:18px;accent-color:var(--red)}
-.ly .c{width:12px;height:12px;border:1px solid var(--ink)}
-.ly small{color:var(--mute);font-size:12px}
-.ly button{font-size:12px;color:var(--mute);padding:6px}
-.vw{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.vw img{width:96px;height:60px;object-fit:cover;background:var(--soft);display:block}
-.vw b{display:block;font-size:14px;font-weight:500}
-.vw small{color:var(--mute);font-size:12px}
-.vw .x{font-size:20px;color:var(--mute);width:32px;height:40px}
-.nt{padding:10px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:14px}
-.nt .n{width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
-.nt small{color:var(--mute);font-size:12px;display:block}
-.hint{font-size:13px;color:var(--mute);margin:0 0 6px}
-.demo{font-size:12px;color:var(--mute);border-left:2px solid var(--red);padding-left:8px;margin:0 0 10px}
-.msgs{display:flex;flex-direction:column;gap:12px}
-.msg b{font-size:13px}.msg small{color:var(--mute);font-size:12px;margin-left:6px}
-.msg p{margin:2px 0 0;font-size:14px}
-.msg button{font-size:12px;color:var(--red);margin-top:4px;text-decoration:underline}
-.compose{border-top:1px solid var(--line);padding:10px 16px;display:none;gap:8px;flex-direction:column}
-.compose.on{display:flex}
-.compose textarea{width:100%;min-height:44px;max-height:120px;border:1px solid var(--ink);padding:10px;font-size:16px;resize:none;background:var(--bg)}
-.compose .row{justify-content:space-between}
-.compose .row button{background:var(--ink);color:var(--bg);min-height:40px;padding:0 16px;font-weight:500}
-</style>
-<aside id="panel"><div class="hd"><h2 id="ptitle"></h2><button id="pclose" aria-label="Fermer">×</button></div><div class="bd" id="pbody"></div>
-<div class="compose" id="compose"><textarea id="ctext" placeholder="Votre message" rows="1"></textarea><div class="row"><label class="sw" style="min-height:32px;font-size:13px"><input type="checkbox" id="cview"> Joindre la vue actuelle</label><button id="csend">Envoyer</button></div></div></aside>
+<aside id="panel" class="glass"><i class="grip"></i><div class="hd"><h2 id="ptitle"></h2><button id="pclose" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="bd" id="pbody"></div>
+<div class="compose" id="compose"><div class="in"><textarea id="ctext" placeholder="Votre message" rows="1"></textarea><button id="csend" class="send" aria-label="Envoyer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div><label><input type="checkbox" id="cview"> Joindre la vue actuelle</label></div></aside>
 
-<style>
-#drawbar,#walkpad{position:fixed;left:50%;transform:translateX(-50%);bottom:80px;display:none;background:var(--bg);border:1px solid var(--ink)}
-#drawbar.on,#walkpad.on{display:flex}
-#drawbar button{min-height:44px;padding:0 12px;font-size:13px;border-right:1px solid var(--line)}
-#drawbar button:last-child{border-right:0}
-#drawbar .dot{width:44px;display:grid;place-items:center}
-#drawbar .dot span{width:16px;height:16px;border-radius:50%;display:block}
-#drawbar .dot.on span{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
-#walkpad{display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);background:none;border:0;gap:4px}
-#walkpad.on{display:grid}
-#walkpad button{background:var(--bg);border:1px solid var(--ink);font-size:18px;user-select:none;-webkit-user-select:none;touch-action:none}
-#walkpad .f{grid-column:2}#walkpad .l{grid-row:2;grid-column:1}#walkpad .b{grid-row:2;grid-column:2}#walkpad .r{grid-row:2;grid-column:3}
-@media(max-width:600px){#drawbar,#walkpad{bottom:66px}}
-</style>
-<div id="drawbar">
+<div id="drawbar" class="glass">
   <button class="dot on" data-c="#e30613" aria-label="Rouge"><span style="background:#e30613"></span></button>
   <button class="dot" data-c="#111111" aria-label="Noir"><span style="background:#111"></span></button>
   <button class="dot" data-c="#1f5fd6" aria-label="Bleu"><span style="background:#1f5fd6"></span></button>
-  <button id="dundo">Annuler</button>
-  <button id="dclear">Effacer</button>
-  <button id="dsave" style="color:var(--red);font-weight:700">Enregistrer</button>
+  <button id="dundo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Annuler</span></button>
+  <button id="dclear"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Effacer</span></button>
+  <button id="dsave" class="save"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Enregistrer</span></button>
 </div>
-<div id="walkpad">
-  <button class="f" data-m="f" aria-label="Avancer">↑</button>
-  <button class="l" data-m="l" aria-label="Gauche">←</button>
-  <button class="b" data-m="b" aria-label="Reculer">↓</button>
-  <button class="r" data-m="r" aria-label="Droite">→</button>
+<div id="walkpad"><button class="glass f" data-m="f" aria-label="Avancer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  <button class="glass l" data-m="l" aria-label="Gauche"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+  <button class="glass b" data-m="b" aria-label="Reculer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+  <button class="glass r" data-m="r" aria-label="Droite"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 
-<style>
-#dlg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;place-items:center;padding:16px;z-index:10}
-#dlg.on{display:grid}
-#dlg form{background:var(--bg);border:1px solid var(--ink);width:min(420px,100%);padding:18px}
-#dlg h3{margin:0 0 12px;font-size:17px}
-#dlg label{display:block;font-size:12px;color:var(--mute);margin-top:10px}
-#dlg input,#dlg textarea{width:100%;border:1px solid var(--ink);background:var(--bg);padding:10px;font-size:16px;margin-top:4px}
-#dlg .row{justify-content:flex-end;margin-top:16px}
-#dlg .row button{min-height:42px;padding:0 16px;border:1px solid var(--ink);font-weight:500}
-#dlg .row button[type=submit]{background:var(--ink);color:var(--bg)}
-#load{position:fixed;inset:0;display:none;place-items:center;background:rgba(255,255,255,.6);z-index:9;font-weight:500}
-#load.on{display:grid}
-</style>
 <div id="dlg"><form><h3></h3><div class="f"></div><div class="row"><button type="button" class="cancel">Annuler</button><button type="submit">Valider</button></div></form></div>
 <div id="load"><div id="loadt">Chargement…</div></div>
 
@@ -592,13 +627,13 @@ const range=(id,v,min=0,max=1,step=.01)=>`<input type="range" id="${id}" min="${
 function renderPanel(){
   if(!panel)return;const b=$('#pbody');let h='';
   if(panel==='vues'){
-    h+=`<div class="lab">Vues types</div>`+seg('vt',[['persp','Perspective'],['axo','Axo'],['plan','Plan'],['fs','Façade S'],['fn','N'],['fe','E'],['fo','O']],null);
-    h+=`<button class="full red" id="vsave">Enregistrer ce point de vue</button>`;
+    h+=`<div class="lab">Vues types</div>`+seg('vt',[['persp','Perspective'],['axo','Axonométrie'],['plan','Plan']],null)+`<div class="lab">Façades</div>`+seg('vf',[['fs','Sud'],['fn','Nord'],['fe','Est'],['fo','Ouest']],null);
+    h+=`<button class="full red" id="vsave"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Enregistrer ce point de vue</button>`;
     h+=`<div class="lab">Points de vue enregistrés</div>`;
-    h+=views.length?views.map(v=>`<div class="vw" data-id="${v.id}"><img src="${v.img}" alt=""><div><b>${esc(v.name)}</b><small>${esc(v.time)}${v.sketch?' · croquis':''}${v.mode==='walk'?' · promenade':''}</small></div><button class="x" data-del="${v.id}" aria-label="Supprimer">×</button></div>`).join(''):`<p class="hint">Aucun point de vue. Cadrez la maquette puis enregistrez-le pour le retrouver ou le partager.</p>`;
+    h+=views.length?views.map(v=>`<div class="vw" data-id="${v.id}"><img src="${v.img}" alt=""><div><b>${esc(v.name)}</b><small>${esc(v.time)}${v.sketch?' · croquis':''}${v.mode==='walk'?' · promenade':''}</small></div><button class="x" data-del="${v.id}" aria-label="Supprimer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join(''):`<p class="hint">Aucun point de vue. Cadrez la maquette puis enregistrez-le pour le retrouver ou le partager.</p>`;
   }
   if(panel==='coupe'){
-    h+=`<div class="lab">Type de coupe</div>`+seg('ct',[['none','Aucune'],['plan','Plan'],['x','Coupe X'],['z','Coupe Y'],['box','Boîte 3D']],S.cut);
+    h+=`<div class="lab">Type de coupe</div>`+seg('ct',[['none','Aucune'],['plan','Plan'],['x','X'],['z','Y'],['box','Boîte']],S.cut);
     if(S.cut==='box'){h+=`<div class="lab">Hauteur</div>${range('b0',S.box[0])}<div class="lab">Largeur</div>${range('b1',S.box[1])}<div class="lab">Profondeur</div>${range('b2',S.box[2])}`}
     else if(S.cut!=='none'){h+=`<div class="lab">Position du plan de coupe</div>${range('cv',S.cutV)}<button class="full" id="cflip">Inverser le côté</button>`}
     h+=`<p class="hint" style="margin-top:14px">Les éléments coupés apparaissent en poché sombre. Combinez une coupe avec la vue Plan ou Façade pour obtenir un plan ou une coupe 2D.</p>`;
@@ -617,23 +652,23 @@ function renderPanel(){
     h+=`<button class="full" id="lall">Tout afficher</button>`;
     h+=`<div class="lab">Maquettes</div>`+(models.length?models.map(m=>`<p class="hint">${esc(m.name)} · ${m.type}</p>`).join(''):`<p class="hint">Maquette de démonstration. Importez un IFC (Archicad) ou un GLB (Rhino) : la démo sera remplacée et plusieurs fichiers se superposent sur la même origine.</p>`);
     if(offset)h+=`<p class="hint">Origine du projet : X ${offset[0].toFixed(2)} · Y ${(-offset[2]).toFixed(2)} · Z ${offset[1].toFixed(2)}</p>`;
-    h+=`<button class="full" id="limp">Importer IFC ou GLB</button>`;
+    h+=`<button class="full" id="limp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Importer IFC ou GLB</button>`;
   }
   if(panel==='notes'){
-    h+=`<button class="full red" id="nadd" style="margin-top:0">Placer une annotation</button>`;
+    h+=`<button class="full red" id="nadd" style="margin-top:4px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Placer une annotation</button>`;
     if(notes.some(n=>n.sample))h+=`<p class="demo" style="margin-top:12px">Annotations d’exemple</p>`;
     h+=notes.length?notes.map((n,i)=>`<div class="nt" data-id="${n.id}"><span class="n">${i+1}</span><div><small>${esc(n.who)} · ${esc(n.time)}</small>${esc(n.text)}</div></div>`).join(''):`<p class="hint" style="margin-top:12px">Aucune annotation.</p>`;
   }
   if(panel==='tchat'){
     h+=`<p class="demo">Prototype : les messages restent dans ce navigateur. Le tchat partagé en temps réel viendra avec les comptes.${chat.some(m=>m.sample)?' Les deux premiers messages sont des exemples.':''}</p><div class="msgs">`;
-    h+=chat.map(m=>`<div class="msg"><b>${esc(m.who)}</b><small>${esc(m.time)}</small><p>${esc(m.text)}</p>${m.view?`<button data-view="${m.view}">Voir la vue jointe</button>`:''}</div>`).join('')+'</div>';
+    const me=store.get('mc.name','');h+=chat.map(m=>`<div class="msg${m.who===me&&!m.sample?' me':''}"><b>${esc(m.who)}</b><small>${esc(m.time)}</small><p>${esc(m.text)}</p>${m.view?`<button data-view="${m.view}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Voir la vue jointe</button>`:''}</div>`).join('')+'</div>';
   }
   b.innerHTML=h;
 }
 $('#pbody').addEventListener('click',e=>{
-  const t=e.target,sb=t.closest('.seg button');
+  const t=e.target.closest('button')||e.target,sb=t.closest('.seg button');
   if(sb){const id=sb.parentNode.id,v=sb.dataset.v;
-    if(id==='vt'){const D={persp:[[1,.75,1.1],0],axo:[[1,1.15,1],1],plan:[[0,1,.0001],1],fs:[[0,.05,1],1],fn:[[0,.05,-1],1],fe:[[1,.05,0],1],fo:[[-1,.05,0],1]}[v];fly(new THREE.Vector3(...D[0]),D[1]);modeLabel(sb.textContent.length<3?'Façade '+sb.textContent:sb.textContent)}
+    if(id==='vt'||id==='vf'){const D={persp:[[1,.75,1.1],0],axo:[[1,1.15,1],1],plan:[[0,1,.0001],1],fs:[[0,.05,1],1],fn:[[0,.05,-1],1],fe:[[1,.05,0],1],fo:[[-1,.05,0],1]}[v];fly(new THREE.Vector3(...D[0]),D[1]);modeLabel(id==='vf'?'Façade '+sb.textContent.toLowerCase():sb.textContent)}
     if(id==='ct'){S.cut=v;applyCut();renderPanel()}
     if(id==='st'){S.style=v;applyStyle();renderPanel()}
     if(id==='gp'){S.group=v;renderPanel()}
