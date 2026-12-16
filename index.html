@@ -984,12 +984,21 @@ async function loadTrees(o){const R=CTX.radius,pb=new THREE.Box3();for(const x o
   for(let k=0;k<6;k++){loading('Arbres SITG… '+feats.length);
     const u=`${SITG}SIPV_ICA_ARBRE_ISOLE/MapServer/0/query?where=1%3D1&geometry=${o.E0-R},${o.N0-R},${o.E0+R},${o.N0+R}&geometryType=esriGeometryEnvelope&inSR=2056&spatialRel=esriSpatialRelIntersects&outFields=NOM_COMPLET,HAUTEUR_TOTALE,HAUTEUR_TRONC,DIAMETRE_COURONNE,RAYON_COURONNE,DIAMETRE_1M,REMARQUABLE&returnGeometry=true&outSR=2056&resultOffset=${off}&resultRecordCount=2000&f=json`;
     const d=await getJson(u);if(d.error)throw new Error(d.error.message||'service des arbres');feats.push(...(d.features||[]));if(!d.exceededTransferLimit)break;off+=2000}
-  const geos=[],cyl=new THREE.CylinderGeometry(1,1,1,6,1),cr=new THREE.IcosahedronGeometry(1,1);CTX.trees=[];
+  // tronc fin et effilé, couronne en plusieurs volumes qui descend sur le tronc : un arbre, pas une sucette
+  const geos=[],cyl=new THREE.CylinderGeometry(.55,1,1,6,1),cr=new THREE.IcosahedronGeometry(1,1);CTX.trees=[];
+  const hasard=(x,z,k)=>{const v=Math.sin(x*12.9898+z*78.233+k*37.719)*43758.5453;return v-Math.floor(v)};
   for(const f of feats){const g=f.geometry;if(!g||g.x==null)continue;const x=g.x-o.E0,z=-(g.y-o.N0);if(Math.abs(x)>R||Math.abs(z)>R)continue;
     if(!pb.isEmpty()&&x>pb.min.x&&x<pb.max.x&&z>pb.min.z&&z<pb.max.z)continue;if(inPatch(x,z))continue;
-    const a=f.attributes||{},H=Math.min(45,Math.max(3,+a.HAUTEUR_TOTALE||8)),ht=Math.min(H*.6,Math.max(1,+a.HAUTEUR_TRONC||H*.3)),rc=Math.min(15,Math.max(1,+a.RAYON_COURONNE||(+a.DIAMETRE_COURONNE||H*.55)/2)),rt=Math.min(.8,Math.max(.12,(+a.DIAMETRE_1M||.3)/2)),y=hAt(x,z);
-    geos.push(cyl.clone().scale(rt,ht+.5,rt).translate(x,y+(ht+.5)/2-.3,z));
-    const ch=Math.max(1.5,(H-ht)/2);geos.push(cr.clone().scale(rc,ch,rc).translate(x,y+ht+ch,z));
+    const a=f.attributes||{},H=Math.min(45,Math.max(2,+a.HAUTEUR_TOTALE||8)),y=hAt(x,z);
+    const ht=Math.min(H*.45,Math.max(.6,+a.HAUTEUR_TRONC||H*.3));
+    let rc=+a.RAYON_COURONNE||(+a.DIAMETRE_COURONNE||0)/2||H*.3;rc=Math.min(15,Math.max(rc,H*.25,.6));
+    const bas=ht*.75,ch=Math.max((H-bas)/2,rc*.7),cy=y+H-ch;
+    const rt=Math.min(.22,Math.max(.05,H*.011+.03));
+    geos.push(cyl.clone().scale(rt,cy-y+.3,rt).translate(x,y+(cy-y+.3)/2-.3,z));
+    const r1=hasard(x,z,1),r2=hasard(x,z,2),r3=hasard(x,z,3);
+    geos.push(cr.clone().scale(rc*(.92+.1*r1),ch,rc*(.92+.1*r2)).rotateY(r3*6.28).translate(x,cy,z));
+    if(H>4){const n=2+(r1>.5?1:0);for(let k=0;k<n;k++){const an=r3*6.28+k*6.28/n,d=rc*.45,s2=.55+.2*hasard(x,z,4+k);
+      geos.push(cr.clone().scale(rc*s2,ch*s2*.9,rc*s2).translate(x+Math.cos(an)*d,cy-ch*(.15+.25*hasard(x,z,8+k)),z+Math.sin(an)*d))}}
     CTX.trees.push({x,z,r:rc,at:a})}
   if(!geos.length)return 0;ctxObj(merge(geos),'Arbres (SITG)','#8aa57a');return CTX.trees.length}
 async function loadOsm(o){const R=CTX.radius,[s,w]=lv95ToWgs(o.E0-R,o.N0-R),[n,e]=lv95ToWgs(o.E0+R,o.N0+R);
@@ -1623,7 +1632,7 @@ $('#me').onclick=async()=>{if(P.on){if(!P.me)joinDialog();else openPanel('partag
   if(P.api&&q.get('p')){const cle=q.get('cle');if(cle){store.set('mc.cle.'+q.get('p'),cle);history.replaceState(null,'','?p='+q.get('p'))}await openProject(q.get('p'),cle)}
   else if(q.get('p'))toast('Serveur de partage injoignable : projet en mode local')})();
 requestAnimationFrame(loop);
-window.__mc={S,objs,views,importFiles,setCam,fly,openPanel,setTool,restoreView,saveView,cam:()=>cam,renderer,handles,P,THREE};
+window.__mc={CTX,controls,S,objs,views,importFiles,setCam,fly,openPanel,setTool,restoreView,saveView,cam:()=>cam,renderer,handles,P,THREE};
 }
 </script>
 </body>
