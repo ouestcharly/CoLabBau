@@ -1,0 +1,11 @@
+// Déploiement Cloudflare (Workers Builds depuis GitHub, ou `npx wrangler deploy`).
+{
+  "name": "colabbau",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "PROJET", "class_name": "Projet" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Projet"] }],
+  "r2_buckets": [{ "binding": "FICHIERS", "bucket_name": "colabbau" }],
+  "observability": { "enabled": true }
+}

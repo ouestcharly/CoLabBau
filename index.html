@@ -52,9 +52,15 @@ header>*{pointer-events:auto}
 .btn#compass{width:44px;padding:0;justify-content:center}
 .btn.dark{background:var(--on);color:var(--on-ink)}
 #mode{position:fixed;left:12px;bottom:92px;font-size:12px;font-weight:500;padding:6px 12px;border-radius:999px;box-shadow:var(--sh-b);max-width:calc(100vw - 24px)}
+.btn#me{padding:0 8px;gap:0;min-width:44px;justify-content:center}
+#me .who{padding:0 6px;font-size:13px}
+#me .av{margin-left:-6px;box-shadow:0 0 0 2px var(--surface)}#me .av:first-of-type{margin-left:0}
+.live{width:8px;height:8px;border-radius:50%;background:#bbb;margin:0 8px 0 4px;flex:none}.live.on{background:#1aa35b;box-shadow:0 0 0 3px rgba(26,163,91,.18)}
+.av{width:28px;height:28px;border-radius:50%;flex:none;display:inline-grid;place-items:center;font-size:11px;font-weight:700;color:#fff;background:hsl(var(--h,0) 42% 42%);letter-spacing:.02em}
+.av.more{background:#888}
 #toast{position:fixed;left:50%;top:76px;transform:translateX(-50%) translateY(-6px);background:var(--on);color:var(--on-ink);padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:600;box-shadow:0 10px 30px -8px rgba(0,0,0,.45);opacity:0;transition:opacity .22s,transform .22s;pointer-events:none;max-width:90vw}
 #toast.on{opacity:1;transform:translateX(-50%)}
-@media(max-width:600px){.brand p{display:none}header{padding:8px}.btn span{display:none}.btn{padding:0 12px}}
+@media(max-width:600px){.brand p,.brand h1{display:none}.brand{padding:7px}.tr{gap:6px}header{padding:8px}.btn>span:not(.av):not(.live):not(.who){display:none}.btn{padding:0 12px}}
 
 #bar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:2px;padding:5px;border-radius:var(--r-carte);box-shadow:var(--sh-p);max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
 #bar::-webkit-scrollbar{display:none}
@@ -63,6 +69,13 @@ header>*{pointer-events:auto}
 #bar button.on{background:var(--on);color:var(--on-ink)}
 #bar .sep{flex:none;width:1px;margin:10px 3px;background:var(--line)}
 @media(max-width:600px){#bar{left:8px;right:8px;transform:none;bottom:8px}#mode{bottom:84px;left:8px}}
+@media(min-width:900px){
+  #bar{left:auto;right:12px;bottom:auto;top:50%;transform:translateY(-50%);flex-direction:column;max-height:calc(100vh - 100px);overflow-y:auto;overflow-x:hidden}
+  #bar button{width:72px;min-width:0;height:56px}
+  #bar .sep{width:auto;height:1px;margin:3px 10px}
+  #mode{bottom:12px}
+  #drawbar,#walkpad{bottom:24px}
+}
 
 #panel{position:fixed;top:12px;right:12px;bottom:88px;width:350px;border-radius:var(--r-carte);box-shadow:var(--sh-p);display:none;flex-direction:column;overflow:hidden}
 #panel.on{display:flex;animation:pin .25s cubic-bezier(.2,.8,.2,1)}
@@ -116,6 +129,32 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .vw .x{width:32px;height:32px;border-radius:50%;color:var(--mute);display:grid;place-items:center}
 .vw .x:hover{background:var(--surface);color:var(--ink)}
 .vw .x svg{width:15px;height:15px}
+.back{font-size:13px;font-weight:600;color:var(--mute);padding:6px 0;margin-bottom:6px}
+.back:hover{color:var(--ink)}
+.th-head{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:var(--r-bouton);background:var(--surface-2);margin-bottom:12px}
+.th-head b{display:block;font-size:14px}.th-head small{color:var(--mute);font-size:12px}
+.th-head .n,.nt .n{width:26px;height:26px;border-radius:50% 50% 50% 4px;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.n.ok{background:#8a8f8c}
+.chipb{min-height:34px;padding:0 12px;border-radius:999px;background:var(--surface);box-shadow:var(--sh-b);font-size:12.5px;font-weight:600;white-space:nowrap}
+.chipb:hover{background:var(--surface-2)}
+.chipb.danger{color:var(--red)}
+.th-act{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.msgs.th{gap:12px}
+.row{display:flex;gap:8px;align-items:flex-end}
+.row.me{flex-direction:row-reverse}
+.row .msg{max-width:82%}
+.msg.first{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--red)}
+.msg.first.me{box-shadow:none}
+.card2{align-items:start;border:1px solid var(--line);margin:0 0 8px!important;padding:12px!important;background:var(--surface)}
+.card2 p.clamp{margin:2px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card2 .foot{color:var(--mute)}
+.copy{display:flex;gap:8px;align-items:center}.copy .field{font-size:13px;min-height:38px}
+.person{display:flex;align-items:center;gap:10px;min-height:40px;font-size:14px}.person small{color:var(--mute);margin-left:auto}
+#bar button{position:relative}
+#bar .dot{position:absolute;top:7px;right:14px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--surface)}
+.pin em{position:absolute;right:-8px;top:-8px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#111;color:#fff;font-size:10px;font-style:normal;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
+.pin.ok{background:#8a8f8c}
+.pin.sel{transform:scale(1.25);box-shadow:0 0 0 3px #fff,0 0 0 6px rgba(227,6,19,.35)}
 .nt{padding:10px 8px;margin:0 -8px;border-radius:var(--r-bouton);display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:14px;cursor:pointer}
 .nt:hover{background:var(--surface-2)}
 .nt .n{width:22px;height:22px;border-radius:50% 50% 50% 3px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
@@ -163,6 +202,10 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 #dlg.on{display:grid;animation:fade .18s ease}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 #dlg form{background:var(--surface);border-radius:var(--r-carte);box-shadow:var(--sh-p);width:min(420px,100%);padding:20px}
+#dlg .intro p{margin:4px 0 10px;font-size:14px;color:var(--mute)}
+#dlg .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+#dlg .steps div{background:var(--surface-2);border-radius:12px;padding:10px;font-size:12.5px;line-height:1.3}
+#dlg .steps b{display:block;font-size:13px;margin-bottom:2px}
 #dlg h3{margin:0 0 6px;font-size:17px;font-weight:700}
 #dlg label{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:12px}
 #dlg input,#dlg textarea{width:100%;border:1px solid var(--line);border-radius:var(--r-champ);background:var(--surface-2);padding:10px 12px;font-size:16px;margin-top:5px;outline:none}
@@ -173,6 +216,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 #load{position:fixed;inset:0;display:none;place-items:center;background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:9}
 #load.on{display:grid}
 #loadt{background:var(--surface);padding:12px 18px;border-radius:999px;box-shadow:var(--sh-p);font-weight:600;font-size:14px}
+@media(min-width:900px){#panel{right:98px;top:76px;bottom:12px;width:380px}}
 </style>
 </head>
 <body>
@@ -185,7 +229,9 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
   <div class="brand glass"><span class="logo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l8-5 8 5v10H4z"/><path d="M9 19v-6h6v6"/></svg></span><div><h1>CoLabBau</h1><p id="proj">Îlot de démonstration · données fictives</p></div></div>
   <div class="tr"><button class="btn glass" id="compass" title="Nord · cliquer pour regarder vers le nord" aria-label="Boussole"><svg viewBox="0 0 24 24" class="i" style="transition:transform .1s"><path d="M12 3l4 9h-8z" fill="#e30613" stroke="#e30613"/><path d="M12 21l-4-9h8z" fill="none"/></svg></button>
     <button class="btn glass" id="fit" title="Recadrer sur la maquette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg><span>Recadrer</span></button>
-    <button class="btn dark" id="imp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>Importer</span></button>
+    <button class="btn glass" id="me" title="Indiquer votre nom"></button>
+    <button class="btn dark" id="share"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.9l7.6-4.4M8.2 13.1l7.6 4.4"/></svg><span>Partager</span></button>
+    <button class="btn glass" id="imp" title="Importer une maquette IFC ou GLB"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>Importer</span></button>
     <input type="file" id="file" accept=".ifc,.glb,.gltf" hidden multiple>
   </div>
 </header>
@@ -221,7 +267,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
   <button class="glass r" data-m="r" aria-label="Droite"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 
-<div id="dlg"><form><h3></h3><div class="f"></div><div class="row"><button type="button" class="cancel">Annuler</button><button type="submit">Valider</button></div></form></div>
+<div id="dlg"><form><h3></h3><div class="intro"></div><div class="f"></div><div class="row"><button type="button" class="cancel">Annuler</button><button type="submit">Valider</button></div></form></div>
 <div id="load"><div id="loadt">Chargement…</div></div>
 
 <script src="lib/three.min.js"></script>
@@ -503,15 +549,17 @@ function clearDemo(){
   objs.length=0;cats.clear();lvls.clear();S.hidden.cat.clear();S.hidden.lvl.clear();demo=false;
 }
 function loading(t){$('#load').classList.toggle('on',!!t);if(t)$('#loadt').textContent=t}
-async function importFiles(files){
+const rawFiles=[];
+async function importFiles(files,fromServer){
   for(const file of files){
     const ext=file.name.split('.').pop().toLowerCase(),name=file.name.replace(/\.[^.]+$/,'');
     loading('Lecture de '+file.name+'…');
     try{
-      const buf=await file.arrayBuffer();
+      const buf=await file.arrayBuffer();if(!fromServer)rawFiles.push({name:file.name,buf});
+      if(!fromServer&&P.on){if(!P.cle){toast('Seul l’animateur peut ajouter une maquette au projet');continue}loading('Envoi de '+file.name+' au projet…');try{await api('/fichiers/'+encodeURIComponent(file.name),{method:'PUT',body:buf})}catch(e){toast(e.message)}}
       const parts= ext==='ifc'? await readIfc(new Uint8Array(buf)) : await readGltf(buf);
       if(!parts.length)throw new Error('aucune géométrie trouvée');
-      if(demo){clearDemo();notes.length=0;saveNotes()}
+      if(demo){clearDemo();if(!P.on){notes=notes.filter(n=>!n.sample);saveNotes()}}
       // recentrage (en double précision) : le premier modèle fixe l'origine du projet
       let mnx=Infinity,mny=Infinity,mnz=Infinity,mxx=-Infinity,mxz=-Infinity;
       for(const p of parts){const a=p.pos;for(let i=0;i<a.length;i+=3){if(a[i]<mnx)mnx=a[i];if(a[i]>mxx)mxx=a[i];if(a[i+1]<mny)mny=a[i+1];if(a[i+2]<mnz)mnz=a[i+2];if(a[i+2]>mxz)mxz=a[i+2]}}
@@ -597,9 +645,10 @@ renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.cli
 renderer.domElement.addEventListener('pointermove',e=>{if(S.tool==='walk'&&look){W.yaw-=(e.clientX-look.x)*.005;W.pitch=Math.max(-1.3,Math.min(1.3,W.pitch-(e.clientY-look.y)*.005));look={x:e.clientX,y:e.clientY};req()}});
 renderer.domElement.addEventListener('pointerup',async e=>{look=null;if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y)>6;const cx=e.clientX,cy=e.clientY;down=null;if(moved)return;
   if(S.tool==='note'){const h=hit(cx,cy);if(!h){toast('Touchez un élément de la maquette');return}
-    const r=await ask('Nouvelle annotation',[{k:'text',l:'Remarque',area:1},{k:'who',l:'Votre nom',v:store.get('mc.name','')}]);
-    if(!r||!r.text.trim())return;store.set('mc.name',r.who);
-    notes.push({id:Date.now(),p:h.point.toArray().map(v=>+v.toFixed(3)),text:r.text.trim(),who:r.who.trim()||'Anonyme',time:now()});saveNotes();req();openPanel('notes');setTool(null);}
+    if(!(await ensureMe()))return;
+    const r=await ask('Nouvelle annotation',[{k:'text',l:'Votre remarque, votre question',area:1}]);
+    if(!r||!r.text.trim())return;
+    const it=await addNote(h.point.toArray().map(v=>+v.toFixed(3)),r.text.trim());setTool(null);if(it){thread=it.id;openNote=it.id;openPanel('notes')}}
 });
 renderer.domElement.addEventListener('dblclick',e=>{if(S.tool!=='walk')return;const h=hit(e.clientX,e.clientY);if(h){W.goto=new THREE.Vector3(h.point.x,h.point.y+1.6,h.point.z)}});
 
@@ -668,9 +717,8 @@ function thumb(){renderer.render(scene,cam);const c=document.createElement('canv
 function snapshot(){return{mode:S.tool==='walk'?'walk':S.camMode,p:cam.position.toArray(),t:S.tool==='walk'?cam.position.clone().add(new THREE.Vector3(-Math.sin(W.yaw),Math.tan(W.pitch),-Math.cos(W.yaw))).toArray():controls.target.toArray(),zoom:cam.zoom,hh:ortho.userData.hh,style:S.style,env:{...S.env},cut:S.cut,cutV:S.cutV,flip:S.flip,box:S.box.slice(),hidden:{cat:[...S.hidden.cat],lvl:[...S.hidden.lvl]}}}
 async function saveView(def,sketch){
   const r=await ask('Enregistrer le point de vue',[{k:'name',l:'Nom',v:def||('Vue '+(views.length+1))}]);if(!r)return null;
-  const v={id:Date.now(),name:r.name.trim()||'Vue',time:now(),img:thumb(),sketch:sketch||null,...snapshot()};
-  views.push(v);if(!store.set('mc.views.v1',views)){toast('Mémoire du navigateur pleine : vue gardée pour cette session')}
-  renderPanel();toast('Point de vue enregistré');return v;
+  const v=await addView({name:r.name.trim()||'Vue',img:thumb(),sketch:sketch||null,...snapshot()});
+  renderPanel();if(v)toast(P.on?'Point de vue partagé avec le projet':'Point de vue enregistré');return v;
 }
 function restoreView(v){
   if(S.tool)setTool(null);
@@ -686,9 +734,14 @@ function restoreView(v){
 
 /* ---------- annotations ---------- */
 let notes=store.get('mc.notes.v1',null);
-if(!notes)notes=[{id:1,p:[-20,4.6,-2],text:'Le rez sur la place pourrait accueillir une arcade ouverte au public.',who:'Habitante du quartier',time:'14.12, 18:20',sample:1},{id:2,p:[20,9,16],text:'Hauteur de l’aile à vérifier par rapport à l’immeuble voisin.',who:'Service de l’urbanisme',time:'15.12, 09:05',sample:1}];
-const saveNotes=()=>store.set('mc.notes.v1',notes);
-const pinsEl=$('#pins');let openNote=null;
+if(!notes)notes=[{id:'s1',p:[-20,4.6,-2],text:'Le rez sur la place pourrait accueillir une arcade ouverte au public.',who:'Habitante du quartier',time:'14.12, 18:20',statut:'ouverte',rep:[{who:'Bureau d’architecture',text:'Bonne idée, on étudie une surface d’environ 80 m² côté place.',time:'15.12, 08:52'}],sample:1},{id:'s2',p:[20,9,16],text:'Hauteur de l’aile à vérifier par rapport à l’immeuble voisin.',who:'Service de l’urbanisme',time:'15.12, 09:05',statut:'ouverte',rep:[],sample:1}];
+notes.forEach(n=>{n.rep=n.rep||[];n.statut=n.statut||'ouverte';n.id=String(n.id)});
+const saveNotes=()=>{if(!P.on)store.set('mc.notes.v1',notes)};
+const pinsEl=$('#pins');let openNote=null,thread=null,nfilter='ouverte';
+const when=x=>x.ts?new Date(x.ts).toLocaleString('fr-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):(x.time||'');
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+const avatar=(n,k)=>`<span class="av" style="--h:${hue(k||n)}">${esc(initials(n))}</span>`;
 function occluded(p){const o=cam.isOrthographicCamera?p.clone().add(cam.getWorldDirection(new THREE.Vector3()).multiplyScalar(-2000)):cam.position.clone();
   const dir=p.clone().sub(o),dist=dir.length();dir.normalize();ray.set(o,dir);ray.far=dist;
   const hs=ray.intersectObjects(objs.filter(x=>x.front.visible).map(x=>x.front),false);ray.far=Infinity;
@@ -697,30 +750,146 @@ function drawPins(){
   const w=innerWidth,h=innerHeight,v=new THREE.Vector3();let html='';
   notes.forEach((n,i)=>{v.set(...n.p);if(clipped(v))return;const d=v.clone().project(cam);if(d.z>1||d.z<-1||Math.abs(d.x)>1.05||Math.abs(d.y)>1.05)return;
     if(occluded(v))return;const x=(d.x+1)/2*w,y=(1-d.y)/2*h;
-    html+=`<div class="pin" data-n="${n.id}" style="left:${x}px;top:${y}px">${i+1}</div>`;
-    if(openNote===n.id)html+=`<div class="bubble" style="left:${x}px;top:${y}px"><b>${esc(n.who)}</b>${esc(n.text)}</div>`});
+    html+=`<div class="pin${n.statut==='resolue'?' ok':''}${openNote===n.id?' sel':''}" data-n="${esc(n.id)}" style="left:${x}px;top:${y}px">${i+1}${n.rep.length?`<em>${n.rep.length}</em>`:''}</div>`;
+    if(openNote===n.id&&panel!=='notes')html+=`<div class="bubble" style="left:${x}px;top:${y}px"><b>${esc(n.who)}</b>${esc(n.text)}</div>`});
   pinsEl.innerHTML=html;
 }
-pinsEl.addEventListener('click',e=>{const p=e.target.closest('.pin');if(!p)return;const id=+p.dataset.n;openNote=openNote===id?null:id;req()});
+pinsEl.addEventListener('click',e=>{const p=e.target.closest('.pin');if(!p)return;const id=p.dataset.n;openNote=id;thread=id;openPanel('notes');req()});
 function focusNote(n){openNote=n.id;const p=new THREE.Vector3(...n.p);const dir=cam.position.clone().sub(controls.target).normalize();if(S.tool==='walk')toggleWalk(false);tween(p.clone().addScaledVector(dir,30),p,S.camMode==='ortho'?2:1)}
 
-/* ---------- tchat (local) ---------- */
+/* ---------- tchat ---------- */
 let chat=store.get('mc.chat.v1',null);
 if(!chat)chat=[{who:'Marie, association de quartier',text:'Est-ce que la place reste accessible la nuit ?',time:'14.12, 18:31',sample:1},{who:'Bureau d’architecture',text:'Oui, aucun portail n’est prévu. Je joins la vue de la place.',time:'15.12, 08:40',sample:1}];
 async function send(){
   const t=$('#ctext').value.trim();if(!t)return;
-  let who=store.get('mc.name','');if(!who){const r=await ask('Votre nom',[{k:'who',l:'Nom affiché dans le tchat'}]);if(!r||!r.who.trim())return;who=r.who.trim();store.set('mc.name',who)}
-  const m={who,text:t,time:now()};
-  if($('#cview').checked){const v={id:Date.now(),name:'Vue du tchat',time:now(),img:thumb(),sketch:null,...snapshot()};views.push(v);store.set('mc.views.v1',views);m.view=v.id}
-  chat.push(m);store.set('mc.chat.v1',chat);$('#ctext').value='';$('#cview').checked=false;renderPanel();
+  if(!(await ensureMe()))return;
+  if(panel==='notes'&&thread){await addReply(thread,t)}
+  else{let vid=null;if($('#cview').checked){const v=await addView({name:'Vue du tchat',img:thumb(),sketch:null,...snapshot()});vid=v&&v.id}
+    await addChat(t,vid)}
+  $('#ctext').value='';$('#cview').checked=false;renderPanel();
   const bd=$('#pbody');bd.scrollTop=bd.scrollHeight;
 }
 $('#csend').onclick=send;
 $('#ctext').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
 
+/* ---------- partage : projet, participants, temps réel ---------- */
+// Adresse du serveur CoLabBau quand le site est servi ailleurs (GitHub Pages) :
+// à remplir avec l'adresse du Worker, par exemple 'https://colabbau.<compte>.workers.dev/api'.
+const API_DISTANT='';
+const P={on:false,api:null,id:null,cle:null,me:null,meta:null,ws:null,presence:[],anim:false};
+const myName=()=>P.on?(P.me&&P.me.nom):store.get('mc.name','');
+async function trouverApi(){
+  const q=new URLSearchParams(location.search).get('api');
+  for(const base of [q,location.origin+'/api',API_DISTANT].filter(Boolean)){
+    try{const r=await fetch(base+'/ping',{cache:'no-store'});if(r.ok&&(await r.json()).ok)return base}catch(e){}
+  }return null}
+async function api(path,opt={}){
+  const h={...(opt.headers||{})};if(P.cle)h['x-cle']=P.cle;if(P.me)h['x-jeton']=P.me.jeton;
+  if(opt.json){h['content-type']='application/json';opt.body=JSON.stringify(opt.json)}
+  const r=await fetch(P.api+'/p/'+P.id+path,{...opt,headers:h});
+  const d=r.headers.get('content-type')?.includes('json')?await r.json():null;
+  if(!r.ok)throw new Error((d&&d.erreur)||('Erreur '+r.status));return d}
+// identité : en local, un nom ; dans un projet partagé, une inscription au projet
+async function ensureMe(){
+  if(P.on){if(P.me)return true;return await joinDialog()}
+  if(store.get('mc.name',''))return true;
+  const r=await ask('Votre nom',[{k:'who',l:'Nom affiché à côté de vos contributions'}]);if(!r||!r.who.trim())return false;store.set('mc.name',r.who.trim());renderMe();return true}
+async function joinDialog(){
+  const f=[{k:'nom',l:'Votre nom (affiché à côté de vos contributions)',v:store.get('mc.name','')},{k:'info',l:'Organisation ou rôle (facultatif)'}];
+  if(P.meta&&P.meta.protege&&!P.cle)f.push({k:'code',l:'Code d’accès donné par l’animateur'});
+  const intro=(P.meta&&P.meta.accueil?`<p>${esc(P.meta.accueil)}</p>`:'')+`<div class="steps"><div><b>Explorez</b>Tournez autour de la maquette, coupez, promenez-vous.</div><div><b>Annotez</b>Posez une remarque directement sur le projet.</div><div><b>Discutez</b>Répondez aux autres et suivez les échanges.</div></div>`;
+  const r=await ask('Rejoindre « '+(P.meta?P.meta.titre:'le projet')+' »',f,intro);if(!r||!r.nom.trim())return false;
+  try{P.me=await api('/rejoindre',{method:'POST',json:{nom:r.nom.trim(),info:r.info,code:r.code}});}catch(e){toast(e.message);return false}
+  store.set('mc.name',P.me.nom);store.set('mc.moi.'+P.id,P.me);connectWs();renderMe();renderPanel();toast('Bienvenue, '+P.me.nom);return true}
+function upsert(arr,it){const i=arr.findIndex(x=>x.id===it.id);if(i<0)arr.push(it);else arr[i]=it}
+function applyMsg(m){
+  if(m.t==='note'){m.item.rep=m.item.rep||[];upsert(notes,m.item)}
+  else if(m.t==='chat')upsert(chat,m.item);
+  else if(m.t==='vue')upsert(views,m.item);
+  else if(m.t==='suppr'){for(const a of [notes,chat,views]){const i=a.findIndex(x=>x.id===m.id);if(i>=0)a.splice(i,1)}if(thread===m.id)thread=null}
+  else if(m.t==='presence'){P.presence=m.presence;renderMe()}
+  else if(m.t==='meta'){P.meta=m.meta;$('#proj').textContent=P.meta.titre}
+  else return;
+  if(m.t==='chat'&&panel!=='tchat'&&m.item.uid!==(P.me&&P.me.uid))badge('tchat');
+  if(m.t==='note'&&panel!=='notes'&&m.item.uid!==(P.me&&P.me.uid))badge('notes');
+  renderPanel();req()}
+function badge(p){const b=$(`#bar [data-p="${p}"]`);if(b&&!b.querySelector('.dot'))b.insertAdjacentHTML('beforeend','<span class="dot"></span>')}
+let wsTry=0;
+function connectWs(){if(!P.on||!P.me)return;try{if(P.ws)P.ws.close()}catch(e){}
+  const u=P.api.replace(/^http/,'ws')+'/p/'+P.id+'/ws?jeton='+encodeURIComponent(P.me.jeton);
+  const ws=new WebSocket(u);P.ws=ws;
+  ws.onmessage=e=>{try{applyMsg(JSON.parse(e.data))}catch(x){}};
+  ws.onopen=()=>{wsTry=0;renderMe()};
+  ws.onclose=()=>{if(P.ws!==ws)return;renderMe();setTimeout(()=>{if(P.ws===ws)connectWs()},Math.min(15000,1000*2**wsTry++))};
+}
+setInterval(()=>{if(P.ws&&P.ws.readyState===1)P.ws.send('{"t":"ping"}')},25000);
+async function act(a){try{const r=await api('/action',{method:'POST',json:a});applyMsg(r);return r.item}catch(e){toast(e.message);return null}}
+async function addNote(p,text){
+  if(P.on)return act({t:'note',p,text});
+  const it={id:'l'+Date.now(),p,text,who:myName(),ts:Date.now(),statut:'ouverte',rep:[]};notes.push(it);saveNotes();req();return it}
+async function addReply(id,text){
+  if(P.on)return act({t:'reponse',id,text});
+  const n=notes.find(x=>x.id===id);if(!n)return;n.rep.push({who:myName(),text,ts:Date.now()});saveNotes();return n}
+async function setStatut(id,statut){
+  if(P.on)return act({t:'statut',id,statut});
+  const n=notes.find(x=>x.id===id);if(n){n.statut=statut;saveNotes();renderPanel();req()}}
+async function addChat(text,view){
+  if(P.on)return act({t:'chat',text,view});
+  const m={id:'l'+Date.now(),who:myName(),text,ts:Date.now(),view};chat.push(m);store.set('mc.chat.v1',chat);return m}
+async function addView(v){
+  if(P.on)return act({t:'vue',vue:v});
+  const it={...v,id:'l'+Date.now(),ts:Date.now(),who:myName()};views.push(it);if(!store.set('mc.views.v1',views))toast('Mémoire du navigateur pleine : vue gardée pour cette session');return it}
+async function delItem(kind,id){
+  if(P.on){await act({t:'suppr',id});return}
+  if(kind==='vue'){views=views.filter(v=>String(v.id)!==String(id));store.set('mc.views.v1',views)}
+  if(kind==='note'){notes=notes.filter(n=>n.id!==id);saveNotes();thread=null}
+  renderPanel();req()}
+const canEdit=x=>!P.on||(P.me&&(x.uid===P.me.uid||P.me.role==='animateur'))||P.anim;
+
+// ouverture d'un projet partagé (?p=...)
+async function openProject(id,cle){
+  loading('Ouverture du projet partagé…');
+  P.id=id;P.cle=cle||store.get('mc.cle.'+id,null);
+  try{const d=await api('');P.on=true;P.meta=d.meta;P.anim=d.animateur;P.presence=d.presence||[];
+    if(P.cle&&d.animateur)store.set('mc.cle.'+id,P.cle);else P.cle=null;
+    notes=d.notes.map(n=>({...n,rep:n.rep||[]}));chat=d.chat;views=d.vues;
+    $('#proj').textContent=P.meta.titre;
+    for(const f of P.meta.fichiers){loading('Téléchargement de '+f.nom+'…');
+      const r=await fetch(P.api+'/p/'+id+'/fichiers/'+encodeURIComponent(f.nom));if(!r.ok)throw new Error('Fichier '+f.nom+' indisponible');
+      await importFiles([new File([await r.arrayBuffer()],f.nom)],true)}
+    if(P.meta.env)S.env={...S.env,...P.meta.env};placeSun();
+    const me=store.get('mc.moi.'+id,null);if(me){P.me=me;connectWs()}
+    loading(null);renderMe();req();
+    if(!P.me)setTimeout(()=>joinDialog(),300);
+  }catch(e){loading(null);P.on=false;toast('Projet introuvable : '+e.message)}
+}
+async function createProject(o){
+  loading('Création du projet partagé…');
+  try{const r=await fetch(P.api+'/projets',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({titre:o.titre,code:o.code||'',accueil:o.accueil||'',demo:!rawFiles.length,env:S.env})});
+    const d=await r.json();if(!r.ok)throw new Error(d.erreur);
+    P.id=d.id;P.cle=d.cle;store.set('mc.cle.'+d.id,d.cle);
+    for(const f of rawFiles){loading('Envoi de '+f.name+'…');await api('/fichiers/'+encodeURIComponent(f.name),{method:'PUT',body:f.buf})}
+    P.me=await api('/rejoindre',{method:'POST',json:{nom:o.nom,info:'Animateur'}});store.set('mc.moi.'+d.id,P.me);store.set('mc.name',P.me.nom);
+    P.on=true;P.anim=true;P.meta=(await api('')).meta;
+    const oldN=notes.filter(n=>!n.sample),oldV=views,oldC=chat.filter(m=>!m.sample);notes=[];views=[];chat=[];
+    if(o.reprendre){for(const n of oldN){const it=await act({t:'note',p:n.p,text:n.text});for(const rp of n.rep)if(it)await act({t:'reponse',id:it.id,text:rp.text})}
+      for(const v of oldV){const {id,ts,who,time,...rest}=v;await act({t:'vue',vue:rest})}}
+    history.replaceState(null,'','?p='+d.id);$('#proj').textContent=P.meta.titre;connectWs();
+    loading(null);renderMe();renderPanel();toast('Projet partagé créé');
+  }catch(e){loading(null);toast('Création impossible : '+e.message)}
+}
+function leaveProject(){try{P.ws&&P.ws.close()}catch(e){}location.href=location.pathname}
+const linkFor=anim=>location.origin+location.pathname+'?p='+P.id+(anim?'&cle='+P.cle:'')+(API_DISTANT&&!location.origin.includes('workers.dev')?'':'');
+function renderMe(){const el=$('#me');if(!el)return;
+  if(P.on){const others=P.presence.filter(x=>!P.me||x.uid!==P.me.uid);
+    const live=P.ws&&P.ws.readyState===1;
+    el.innerHTML=`<span class="live${live?' on':''}" title="${live?'Connecté en temps réel':'Hors ligne, reconnexion…'}"></span>`+others.slice(0,4).map(x=>avatar(x.nom,x.uid)).join('')+(others.length>4?`<span class="av more">+${others.length-4}</span>`:'')+(P.me?avatar(P.me.nom,P.me.uid):'<span class="who">Rejoindre</span>');
+    el.title=P.me?`Connecté : ${P.me.nom}${P.me.role==='animateur'?' (animateur)':''} · ${P.presence.length} en ligne`:'Rejoindre le projet';}
+  else{const n=store.get('mc.name','');el.innerHTML=n?avatar(n):'<span class="who">Se connecter</span>';el.title=n?'Vous : '+n:'Indiquer votre nom'}}
+
 /* ---------- dialogue ---------- */
-function ask(title,fields){return new Promise(res=>{
-  const d=$('#dlg'),f=d.querySelector('form');f.querySelector('h3').textContent=title;
+function ask(title,fields,intro){return new Promise(res=>{
+  const d=$('#dlg'),f=d.querySelector('form');f.querySelector('h3').textContent=title;f.querySelector('.intro').innerHTML=intro||'';
   f.querySelector('.f').innerHTML=fields.map(x=>`<label>${esc(x.l)}${x.area?`<textarea name="${x.k}" rows="3"></textarea>`:`<input name="${x.k}">`}</label>`).join('');
   fields.forEach(x=>{if(x.v)f.elements[x.k].value=x.v});
   d.classList.add('on');setTimeout(()=>f.elements[fields[0].k].focus(),30);
@@ -741,8 +910,8 @@ function compass(){const c=$('#compass');if(!c)return;let yaw;
 
 /* ---------- panneaux ---------- */
 let panel=null;
-const TITLES={vues:'Vues',coupe:'Coupe',style:'Style et ambiance',calques:'Calques',notes:'Annotations',tchat:'Tchat'};
-function openPanel(p){panel=p;$('#panel').classList.add('on');$('#ptitle').textContent=TITLES[p];$('#compose').classList.toggle('on',p==='tchat');renderPanel();syncBar()}
+const TITLES={vues:'Vues',coupe:'Coupe',style:'Style et ambiance',calques:'Calques',notes:'Annotations',tchat:'Tchat',partage:'Partager le projet'};
+function openPanel(p){panel=p;$('#panel').classList.add('on');$('#ptitle').textContent=TITLES[p];const db=$(`#bar [data-p="${p}"] .dot`);if(db)db.remove();renderPanel();syncBar()}
 function closePanel(){panel=null;$('#panel').classList.remove('on');syncBar()}
 $('#pclose').onclick=closePanel;
 $$('#bar [data-p]').forEach(b=>b.onclick=()=>panel===b.dataset.p?closePanel():openPanel(b.dataset.p));
@@ -785,22 +954,49 @@ function renderPanel(){
     if(offset)h+=`<p class="hint">Origine du projet : X ${offset[0].toFixed(2)} · Y ${(-offset[2]).toFixed(2)} · Z ${offset[1].toFixed(2)}</p>`;
     h+=`<button class="full" id="limp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Importer IFC ou GLB</button>`;
   }
-  if(panel==='notes'){
-    h+=`<button class="full red" id="nadd" style="margin-top:4px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Placer une annotation</button>`;
-    if(notes.some(n=>n.sample))h+=`<p class="demo" style="margin-top:12px">Annotations d’exemple</p>`;
-    h+=notes.length?notes.map((n,i)=>`<div class="nt" data-id="${n.id}"><span class="n">${i+1}</span><div><small>${esc(n.who)} · ${esc(n.time)}</small>${esc(n.text)}</div></div>`).join(''):`<p class="hint" style="margin-top:12px">Aucune annotation.</p>`;
+  if(panel==='notes'){const n=thread&&notes.find(x=>x.id===thread);
+    if(n){const i=notes.indexOf(n);
+      h+=`<button class="back" id="nback">‹ Toutes les annotations</button><div class="th-head"><span class="n${n.statut==='resolue'?' ok':''}">${i+1}</span><div><b>${n.statut==='resolue'?'Résolue':'Ouverte'}</b><small>${n.rep.length} réponse${n.rep.length>1?'s':''}</small></div><button class="chipb" id="ngo">Voir sur la maquette</button></div>`;
+      h+=`<div class="msgs th">`+[{...n,first:1},...n.rep].map(m=>{const mine=P.on?(P.me&&m.uid===P.me.uid):(m.who===myName());return `<div class="row${mine?' me':''}">${avatar(m.who,m.uid)}<div class="msg${mine?' me':''}${m.first?' first':''}"><b>${esc(m.who)}</b><small>${esc(when(m))}${m.role==='animateur'?' · animateur':''}</small><p>${esc(m.text)}</p></div></div>`}).join('')+`</div>`;
+      h+=`<div class="th-act">${canEdit(n)?`<button class="chipb" id="nstat">${n.statut==='resolue'?'Rouvrir':'Marquer comme résolue'}</button><button class="chipb danger" id="ndel">Supprimer</button>`:''}</div>`;
+    }else{thread=null;
+      const nb={ouverte:notes.filter(x=>x.statut!=='resolue').length,resolue:notes.filter(x=>x.statut==='resolue').length,toutes:notes.length};
+      h+=`<button class="full red" id="nadd" style="margin-top:4px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Placer une annotation</button>`;
+      h+=`<div class="seg" id="nf" style="margin-top:12px"><button data-v="ouverte" class="${nfilter==='ouverte'?'on':''}">Ouvertes ${nb.ouverte}</button><button data-v="resolue" class="${nfilter==='resolue'?'on':''}">Résolues ${nb.resolue}</button><button data-v="toutes" class="${nfilter==='toutes'?'on':''}">Toutes ${nb.toutes}</button></div>`;
+      if(notes.some(n=>n.sample))h+=`<p class="demo" style="margin-top:12px">Annotations d’exemple</p>`;
+      const list=notes.map((n,i)=>[n,i]).filter(([n])=>nfilter==='toutes'||(nfilter==='resolue')===(n.statut==='resolue'));
+      h+=list.length?list.map(([n,i])=>{const last=n.rep[n.rep.length-1];return `<div class="nt card2" data-id="${esc(n.id)}"><span class="n${n.statut==='resolue'?' ok':''}">${i+1}</span><div><small>${esc(n.who)} · ${esc(when(n))}</small><p class="clamp">${esc(n.text)}</p><small class="foot">${n.rep.length?`${n.rep.length} réponse${n.rep.length>1?'s':''} · dernière de ${esc(last.who)}`:'Pas encore de réponse'}</small></div></div>`}).join(''):`<p class="hint" style="margin-top:14px">${notes.length?'Aucune annotation dans ce filtre.':'Aucune annotation pour l’instant. Placez la première sur la maquette.'}</p>`;
+    }
   }
   if(panel==='tchat'){
-    h+=`<p class="demo">Prototype : les messages restent dans ce navigateur. Le tchat partagé en temps réel viendra avec les comptes.${chat.some(m=>m.sample)?' Les deux premiers messages sont des exemples.':''}</p><div class="msgs">`;
-    const me=store.get('mc.name','');h+=chat.map(m=>`<div class="msg${m.who===me&&!m.sample?' me':''}"><b>${esc(m.who)}</b><small>${esc(m.time)}</small><p>${esc(m.text)}</p>${m.view?`<button data-view="${m.view}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Voir la vue jointe</button>`:''}</div>`).join('')+'</div>';
+    if(!P.on)h+=`<p class="demo">Mode local : les messages restent dans ce navigateur. Partagez le projet pour discuter à plusieurs.${chat.some(m=>m.sample)?' Les deux premiers messages sont des exemples.':''}</p>`;
+    h+=`<div class="msgs th">`+chat.map(m=>{const mine=P.on?(P.me&&m.uid===P.me.uid):(m.who===myName()&&!m.sample);return `<div class="row${mine?' me':''}">${avatar(m.who,m.uid)}<div class="msg${mine?' me':''}"><b>${esc(m.who)}</b><small>${esc(when(m))}</small><p>${esc(m.text)}</p>${m.view?`<button data-view="${esc(m.view)}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Voir la vue jointe</button>`:''}</div></div>`}).join('')+'</div>';
+  }
+  if(panel==='partage'){
+    if(!P.api)h+=`<p class="hint">Le partage passe par le serveur CoLabBau (Cloudflare). Il n’est pas encore joignable depuis cette adresse : en attendant, tout reste dans ce navigateur.</p>`;
+    else if(!P.on){h+=`<p class="hint">Créez un projet partagé : les participants ouvrent le lien, indiquent leur nom, puis annotent, répondent et discutent en direct.</p>
+      <div class="lab">Titre du projet</div><input class="field" id="pt" value="${esc(models.length?models.map(m=>m.name.replace(/\.[^.]+$/,'')).join(' + '):'Îlot de démonstration')}">
+      <div class="lab">Votre nom (animateur)</div><input class="field" id="pn" value="${esc(store.get('mc.name',''))}">
+      <div class="lab">Message d’accueil pour les participants (facultatif)</div><textarea class="field" id="pa" rows="3" style="padding:10px;resize:vertical" placeholder="Ex. : Donnez-nous votre avis sur le projet de la place avant le 15 janvier."></textarea>
+      <div class="lab">Code d’accès (facultatif)</div><input class="field" id="pc" placeholder="Laisser vide pour un lien ouvert">
+      <label class="sw"><input type="checkbox" id="pr" checked> Reprendre mes annotations et mes points de vue</label>
+      <button class="full red" id="pcreate">Créer le projet partagé</button>`}
+    else{h+=`<div class="lab">Lien pour les participants</div><div class="copy"><input class="field" readonly value="${esc(linkFor(false))}"><button class="chipb" data-copy="${esc(linkFor(false))}">Copier</button></div>`;
+      if(P.cle)h+=`<div class="lab">Lien animateur · à garder pour vous</div><div class="copy"><input class="field" readonly value="${esc(linkFor(true))}"><button class="chipb" data-copy="${esc(linkFor(true))}">Copier</button></div><p class="hint">Ce lien permet d’ajouter des maquettes, de résoudre et de supprimer toutes les contributions.</p>`;
+      h+=`<div class="lab">En ligne (${P.presence.length})</div>`+(P.presence.length?P.presence.map(x=>`<div class="person">${avatar(x.nom,x.uid)}<span>${esc(x.nom)}</span><small>${x.role==='animateur'?'animateur':''}</small></div>`).join(''):`<p class="hint">Personne pour l’instant.</p>`);
+      h+=`<div class="lab">Vous</div><div class="person">${P.me?avatar(P.me.nom,P.me.uid)+`<span>${esc(P.me.nom)}</span>`:'<span>Pas encore inscrit</span>'}</div>`;
+      if(!P.me)h+=`<button class="full red" id="pjoin">Rejoindre le projet</button>`;
+      h+=`<button class="full" id="pleave">Quitter le projet partagé</button>`}
   }
   b.innerHTML=h;if(panel==='style')sunStatus();
+  const cmp=panel==='tchat'||(panel==='notes'&&thread);$('#compose').classList.toggle('on',!!cmp);$('#compose label').style.display=panel==='tchat'?'':'none';$('#ctext').placeholder=panel==='notes'?'Répondre à cette annotation':'Votre message';
 }
 $('#pbody').addEventListener('click',e=>{
   const t=e.target.closest('button')||e.target,sb=t.closest('.seg button');
   if(sb){const id=sb.parentNode.id,v=sb.dataset.v;
     if(id==='vt'||id==='vf'){const D={persp:[[1,.75,1.1],0],axo:[[1,1.15,1],1],plan:[[0,1,.0001],1],fs:[[0,.05,1],1],fn:[[0,.05,-1],1],fe:[[1,.05,0],1],fo:[[-1,.05,0],1]}[v];fly(new THREE.Vector3(...D[0]),D[1]);modeLabel(id==='vf'?'Façade '+sb.textContent.toLowerCase():sb.textContent)}
     if(id==='ct'){S.cut=v;if(v==='box'&&S.box.length!==6)S.box=[0,0,0,1,1,1];applyCut();renderPanel()}
+    if(id==='nf'){nfilter=v;renderPanel()}
     if(id==='bg'){S.env.bg=v;sceneBg();renderPanel()}
     if(id==='dq'){S.env.date=S.env.date.slice(0,4)+'-'+v;placeSun();renderPanel()}
     if(id==='gp'){S.group=v;renderPanel()}
@@ -813,10 +1009,18 @@ $('#pbody').addEventListener('click',e=>{
   if(t.id==='limp')$('#file').click();
   if(t.id==='nadd'){setTool('note');if(innerWidth<600)closePanel()}
   if(t.dataset.solo!=null){e.preventDefault();const src=S.group==='cat'?cats:lvls;S.hidden[S.group]=new Set([...src.keys()].filter(k=>k!==t.dataset.solo));applyVis();renderPanel();return}
-  if(t.dataset.del){views=views.filter(v=>v.id!=t.dataset.del);store.set('mc.views.v1',views);renderPanel();return}
+  if(t.dataset.del){delItem('vue',t.dataset.del);return}
   if(t.dataset.view){const v=views.find(v=>v.id==t.dataset.view);if(v){restoreView(v);if(innerWidth<600)closePanel()}else toast('Vue introuvable');return}
   const vw=t.closest('.vw');if(vw){const v=views.find(v=>v.id==vw.dataset.id);if(v){restoreView(v);if(innerWidth<600)closePanel()}}
-  const nt=t.closest('.nt');if(nt){const n=notes.find(n=>n.id==nt.dataset.id);if(n){focusNote(n);if(innerWidth<600)closePanel()}}
+  const nt=t.closest('.nt');if(nt){const n=notes.find(n=>n.id==nt.dataset.id);if(n){thread=n.id;focusNote(n);renderPanel()}}
+  if(t.id==='nback'){thread=null;openNote=null;renderPanel();req()}
+  if(t.id==='ngo'){const n=notes.find(x=>x.id===thread);if(n){focusNote(n);if(innerWidth<600)closePanel()}}
+  if(t.id==='nstat'){const n=notes.find(x=>x.id===thread);if(n)setStatut(n.id,n.statut==='resolue'?'ouverte':'resolue')}
+  if(t.id==='ndel'){if(t.dataset.ok){delItem('note',thread)}else{t.dataset.ok=1;t.textContent='Confirmer la suppression'}}
+  if(t.id==='pcreate'){const nom=$('#pn').value.trim();if(!nom){toast('Indiquez votre nom');return}createProject({titre:$('#pt').value.trim(),nom,code:$('#pc').value.trim(),accueil:$('#pa').value.trim(),reprendre:$('#pr').checked})}
+  if(t.id==='pjoin')joinDialog();
+  if(t.id==='pleave')leaveProject();
+  if(t.dataset.copy){const v=t.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Lien copié')).catch(()=>{const i=t.previousElementSibling;i.select();toast('Sélectionnez le lien puis copiez-le')})}
 });
 $('#pbody').addEventListener('input',e=>{const t=e.target;
   if(t.id==='cv'){S.cutV=+t.value;applyCut()}
@@ -854,9 +1058,15 @@ new MutationObserver(()=>applyStyle()).observe(document.documentElement,{attribu
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyStyle());
 addEventListener('resize',resize);
 
-buildDemo();applyStyle();applyVis();placeSun();resize();modeLabel();
+buildDemo();applyStyle();applyVis();placeSun();resize();modeLabel();renderMe();updGizmo();
+$('#share').onclick=()=>panel==='partage'?closePanel():openPanel('partage');
+$('#me').onclick=async()=>{if(P.on){if(!P.me)joinDialog();else openPanel('partage');return}
+  const r=await ask('Votre nom',[{k:'who',l:'Nom affiché à côté de vos contributions',v:store.get('mc.name','')}]);if(r&&r.who.trim()){store.set('mc.name',r.who.trim());renderMe();renderPanel()}};
+(async()=>{P.api=await trouverApi();const q=new URLSearchParams(location.search);
+  if(P.api&&q.get('p')){const cle=q.get('cle');if(cle){store.set('mc.cle.'+q.get('p'),cle);history.replaceState(null,'','?p='+q.get('p'))}await openProject(q.get('p'),cle)}
+  else if(q.get('p'))toast('Serveur de partage injoignable : projet en mode local')})();
 requestAnimationFrame(loop);
-window.__mc={S,objs,views,importFiles,setCam,fly,openPanel,setTool,restoreView,saveView,cam:()=>cam,renderer,handles};
+window.__mc={S,objs,views,importFiles,setCam,fly,openPanel,setTool,restoreView,saveView,cam:()=>cam,renderer,handles,P};
 }
 </script>
 </body>

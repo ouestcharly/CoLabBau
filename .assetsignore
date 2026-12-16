@@ -1,0 +1,10 @@
+worker
+wrangler.jsonc
+README.md
+.git
+.gitignore
+.wrangler
+node_modules
+package.json
+package-lock.json
+.nojekyll
