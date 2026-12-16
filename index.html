@@ -506,7 +506,7 @@ function applyStyle(){
   sceneBg();
 }
 function applyVis(){
-  const cut=S.cut!=='none';for(const o of objs){const v=!S.hidden.cat.has(o.cat)&&!S.hidden.lvl.has(o.lvl);o.front.visible=o.back.visible=v;o.sb.visible=o.sf.visible=v&&cut&&!o.noCap;if(o.edges)o.edges.visible=v&&S.edges}
+  const cut=S.cut!=='none';for(const o of objs){const v=!S.hidden.cat.has(o.cat)&&!S.hidden.lvl.has(o.lvl);o.front.visible=v;o.back.visible=v&&!o.noBack;o.sb.visible=o.sf.visible=v&&cut&&!o.noCap;if(o.edges)o.edges.visible=v&&S.edges}
   req();
 }
 
@@ -950,8 +950,32 @@ function buildGround(o,dem,ortho){const R=CTX.radius,n=dem?140:2,g=new THREE.Buf
   for(const [a,b] of edge)sk.push(a[0],a[1],a[2],a[0],base,a[2],b[0],b[1],b[2],b[0],b[1],b[2],a[0],base,a[2],b[0],base,b[2]);
   sk.push(-R,base,-R,R,base,-R,R,base,R,-R,base,-R,R,base,R,-R,base,R);
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sk,3));sg.computeVertexNormals();
-  const so=ctxObj(sg,'Terrain (swisstopo)','#bdb9ae',{noCap:true});so.front.material.side=THREE.DoubleSide;so.mat0=new THREE.MeshLambertMaterial({color:0xb7b2a6,side:THREE.DoubleSide});so.front.material=frontMat(so);so.front.castShadow=false;
+  const so=ctxObj(sg,'Terrain (swisstopo)','#bdb9ae',{noCap:true});so.front.material.side=THREE.DoubleSide;so.mat0=new THREE.MeshLambertMaterial({color:0xb7b2a6,side:THREE.DoubleSide});so.front.material=frontMat(so);so.front.castShadow=false;so.noBack=true;so.back.visible=false;
   return t}
+/* découpe nette des bâtiments au bord du contexte : triangles coupés sur le carré ±R, puis faces de coupe pleines (toits gardés) */
+function decoupeCarre(f,R){let inside=true;for(let i=0;i<f.length;i+=3)if(Math.abs(f[i])>R||Math.abs(f[i+2])>R){inside=false;break}if(inside)return f;
+  let polys=[];for(let i=0;i<f.length;i+=9)polys.push([[f[i],f[i+1],f[i+2]],[f[i+3],f[i+4],f[i+5]],[f[i+6],f[i+7],f[i+8]]]);
+  const plans=[[0,1],[0,-1],[2,1],[2,-1]];// axe, sens : on garde sens*p[axe] <= R
+  for(const [ax,sg] of plans){const d=p=>sg*p[ax]-R,nouv=[],segs=[];
+    for(const P of polys){const q=[],cut=[];for(let k=0;k<P.length;k++){const a=P[k],b=P[(k+1)%P.length],da=d(a),db=d(b);
+        if(da<=0)q.push(a);if((da<0&&db>0)||(da>0&&db<0)){const t=da/(da-db),m=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];m[ax]=sg*R;q.push(m);cut.push(m)}}
+      if(q.length>=3)nouv.push(q);if(cut.length===2)segs.push(cut)}
+    if(!segs.length){polys=nouv;continue}
+    // assemble les segments en contours, puis les remplit
+    const u=ax===0?2:0,K=p=>Math.round(p[u]*100)+','+Math.round(p[1]*100),adj=new Map();
+    for(const [a,b] of segs){const ka=K(a),kb=K(b);if(ka===kb)continue;(adj.get(ka)||adj.set(ka,[]).get(ka)).push([kb,a,b]);(adj.get(kb)||adj.set(kb,[]).get(kb)).push([ka,b,a])}
+    const vu=new Set();
+    for(const [k0,l0] of adj){for(const e0 of l0){const id0=k0+'>'+e0[0];if(vu.has(id0))continue;const loop=[e0[1]];let cur=k0,e=e0,ok=false;
+        for(let it=0;it<5000;it++){vu.add(cur+'>'+e[0]);vu.add(e[0]+'>'+cur);loop.push(e[2]);const nk=e[0];if(nk===k0){ok=true;break}
+          const nx=(adj.get(nk)||[]).find(x=>!vu.has(nk+'>'+x[0]));if(!nx)break;cur=nk;e=nx}
+        if(!ok||loop.length<4)continue;loop.pop();
+        const c2=loop.map(p=>new THREE.Vector2(p[u],p[1]));let tri;try{tri=THREE.ShapeUtils.triangulateShape(c2,[])}catch(er){continue}
+        for(const t of tri){const A=loop[t[0]],B=loop[t[1]],C=loop[t[2]];
+          // la face de coupe regarde vers l'extérieur du carré
+          const b0=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],c0=[C[0]-A[0],C[1]-A[1],C[2]-A[2]],N=[b0[1]*c0[2]-b0[2]*c0[1],b0[2]*c0[0]-b0[0]*c0[2],b0[0]*c0[1]-b0[1]*c0[0]];
+          nouv.push(N[ax]*sg>=0?[A,B,C]:[A,C,B])}}}
+    polys=nouv}
+  const r=[];for(const P of polys)for(let k=1;k+1<P.length;k++)r.push(...P[0],...P[k],...P[k+1]);return new Float32Array(r)}
 /* bâtiments swissBUILDINGS3D (3D Tiles, swisstopo) */
 const SB_ROOT='https://3d.geo.admin.ch/ch.swisstopo.swissbuildings3d.3d/v1/tileset.json';
 let gltfL=null;function gltfLoader(){if(gltfL)return gltfL;gltfL=new THREE.GLTFLoader();
@@ -973,7 +997,7 @@ function glbFrom(buf){const dv=new DataView(buf),mg=String.fromCharCode(...new U
   try{const v=new DataView(glb),cl=v.getUint32(12,true),js=JSON.parse(new TextDecoder().decode(new Uint8Array(glb,20,cl)));const cr=js.extensions&&js.extensions.CESIUM_RTC;if(cr&&cr.center)rtc=cr.center}catch(e){}
   return{glb,rtc}}
 async function loadSb(o){const urls=await sbCollect(o);if(!urls.length)return 0;
-  const pb=new THREE.Box3();for(const x of objs)if(role(x)==='p'&&!CTX.objs.includes(x))pb.union(x.geo.boundingBox);pb.expandByScalar(1);
+  const emp=empreinteProjet();
   const all=[];let done=0;
   const work=async u=>{try{const r=await fetch(u);if(!r.ok)return;const {glb,rtc}=glbFrom(await r.arrayBuffer());
       const g=await new Promise((ok,ko)=>gltfLoader().parse(glb,'',ok,ko));g.scene.updateMatrixWorld(true);
@@ -985,9 +1009,15 @@ async function loadSb(o){const urls=await sbCollect(o);if(!urls.length)return 0;
         const nt=out.length/9,par=new Int32Array(nt).map((_,k)=>k),fd=k=>{while(par[k]!==k){par[k]=par[par[k]];k=par[k]}return k},hm=new Map();
         for(let t=0;t<nt;t++)for(let v=0;v<3;v++){const q=t*9+v*3,key=Math.round(out[q]*20)+','+Math.round(out[q+1]*20)+','+Math.round(out[q+2]*20),o2=hm.get(key);if(o2===undefined)hm.set(key,t);else{const a2=fd(o2),b2=fd(t);if(a2!==b2)par[a2]=b2}}
         const cen=new Map();for(let t=0;t<nt;t++){const r=fd(t),i=t*9,c=cen.get(r)||[0,0,0];c[0]+=out[i]+out[i+3]+out[i+6];c[1]+=out[i+2]+out[i+5]+out[i+8];c[2]+=3;cen.set(r,c)}
-        const drop=new Set();for(const [r,c] of cen){const cx=c[0]/c[2],cz=c[1]/c[2];if(Math.abs(cx)>CTX.radius||Math.abs(cz)>CTX.radius||(!pb.isEmpty()&&cx>pb.min.x&&cx<pb.max.x&&cz>pb.min.z&&cz<pb.max.z)||inPatch(cx,cz))drop.add(r)}
+        const drop=new Set();for(const [r,c] of cen){const cx=c[0]/c[2],cz=c[1]/c[2];if(Math.abs(cx)>CTX.radius||Math.abs(cz)>CTX.radius||inPatch(cx,cz))drop.add(r)}
+        // un bâtiment existant touché par le projet est retiré en entier (test sur ses toits et sols, pas sur les murs mitoyens)
+        if(emp)for(let t=0;t<nt;t++){const r=fd(t);if(drop.has(r))continue;const i=t*9,ux=out[i+3]-out[i],uy=out[i+4]-out[i+1],uz=out[i+5]-out[i+2],vx=out[i+6]-out[i],vy=out[i+7]-out[i+1],vz=out[i+8]-out[i+2],
+          ny=uz*vx-ux*vz,nl=Math.hypot(uy*vz-uz*vy,ny,ux*vy-uy*vx);if(!nl||Math.abs(ny)/nl<.3)continue;
+          const gx=(out[i]+out[i+3]+out[i+6])/3,gz=(out[i+2]+out[i+5]+out[i+8])/3;
+          for(const k of [0,3,6]){const sx=gx*.5+out[i+k]*.5,sz=gz*.5+out[i+k+2]*.5;if(emp(sx,sz)){drop.add(r);break}}
+          if(!drop.has(r)&&emp(gx,gz))drop.add(r)}
         for(let t=0;t<nt;t++)if(!drop.has(fd(t)))keep.push(t*9)
-        if(!keep.length)return;const f=new Float32Array(keep.length*9);keep.forEach((s0,k)=>f.set(out.subarray(s0,s0+9),k*9));
+        if(!keep.length)return;let f=new Float32Array(keep.length*9);keep.forEach((s0,k)=>f.set(out.subarray(s0,s0+9),k*9));f=decoupeCarre(f,CTX.radius-.15);
         const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.BufferAttribute(f,3));gg.computeVertexNormals();all.push(gg)})}
     catch(e){console.warn('tuile',u,e)}loading('Bâtiments swisstopo… '+(++done)+' / '+urls.length)};
   for(let i=0;i<urls.length;i+=6)await Promise.all(urls.slice(i,i+6).map(work));
@@ -995,7 +1025,17 @@ async function loadSb(o){const urls=await sbCollect(o);if(!urls.length)return 0;
 /* arbres isolés du SITG (SIPV_ICA_ARBRE_ISOLE) en 3D : tronc + couronne à leurs dimensions relevées */
 const inPatch=(x,z)=>{const m=CTX.mask;if(!m)return false;const i=Math.floor((x+m.R)/m.cs),j=Math.floor((z+m.R)/m.cs);return i>=0&&j>=0&&i<m.n&&j<m.n&&!!m.mask[j*m.n+i]};
 const inGeneva=o=>o.E0>2480000&&o.E0<2520000&&o.N0>1100000&&o.N0<1140000;
-async function loadTrees(o){const R=CTX.radius,pb=new THREE.Box3();for(const x of objs)if(role(x)==='p'&&!CTX.objs.includes(x))pb.union(x.geo.boundingBox);
+/* emprise au sol du projet importé (grille de 1 m) : sert à retirer les bâtiments existants qu'il touche */
+function empreinteProjet(){const ps=objs.filter(x=>role(x)==='p'&&!CTX.objs.includes(x)&&x.front.visible!==false);if(!ps.length)return null;
+  const b=new THREE.Box3();for(const x of ps)b.union(x.geo.boundingBox);const c=1,x0=b.min.x-1,z0=b.min.z-1,nx=Math.min(3000,Math.ceil((b.max.x-x0+1)/c)+1),nz=Math.min(3000,Math.ceil((b.max.z-z0+1)/c)+1),g=new Uint8Array(nx*nz);
+  const mk=(x,z)=>{const i=Math.floor((x-x0)/c),j=Math.floor((z-z0)/c);if(i>=0&&j>=0&&i<nx&&j<nz)g[j*nx+i]=1};
+  for(const x of ps){const p=x.geo.attributes.position,ix=x.geo.index,n=ix?ix.count:p.count,id=k=>ix?ix.getX(k):k;
+    for(let t=0;t<n;t+=3){const a=id(t),bb=id(t+1),cc=id(t+2),ax=p.getX(a),az=p.getZ(a),bx=p.getX(bb),bz=p.getZ(bb),cx=p.getX(cc),cz=p.getZ(cc);
+      mk(ax,az);mk(bx,bz);mk(cx,cz);const d=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);if(Math.abs(d)<1e-6)continue;
+      const i0=Math.max(0,Math.floor((Math.min(ax,bx,cx)-x0)/c)),i1=Math.min(nx-1,Math.floor((Math.max(ax,bx,cx)-x0)/c)),j0=Math.max(0,Math.floor((Math.min(az,bz,cz)-z0)/c)),j1=Math.min(nz-1,Math.floor((Math.max(az,bz,cz)-z0)/c));
+      for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const px=x0+(i+.5)*c,pz=z0+(j+.5)*c,l1=((bz-cz)*(px-cx)+(cx-bx)*(pz-cz))/d,l2=((cz-az)*(px-cx)+(ax-cx)*(pz-cz))/d;if(l1>=0&&l2>=0&&l1+l2<=1)g[j*nx+i]=1}}}
+  return (x,z)=>{const i=Math.floor((x-x0)/c),j=Math.floor((z-z0)/c);return i>=0&&j>=0&&i<nx&&j<nz&&g[j*nx+i]===1}}
+async function loadTrees(o){const R=CTX.radius,emp=empreinteProjet();
   const feats=[];let off=0;
   for(let k=0;k<6;k++){loading('Arbres SITG… '+feats.length);
     const u=`${SITG}SIPV_ICA_ARBRE_ISOLE/MapServer/0/query?where=1%3D1&geometry=${o.E0-R},${o.N0-R},${o.E0+R},${o.N0+R}&geometryType=esriGeometryEnvelope&inSR=2056&spatialRel=esriSpatialRelIntersects&outFields=NOM_COMPLET,HAUTEUR_TOTALE,HAUTEUR_TRONC,DIAMETRE_COURONNE,RAYON_COURONNE,DIAMETRE_1M,REMARQUABLE&returnGeometry=true&outSR=2056&resultOffset=${off}&resultRecordCount=2000&f=json`;
@@ -1004,7 +1044,7 @@ async function loadTrees(o){const R=CTX.radius,pb=new THREE.Box3();for(const x o
   const geos=[],cyl=new THREE.CylinderGeometry(.55,1,1,6,1),cr=new THREE.IcosahedronGeometry(1,1);CTX.trees=[];
   const hasard=(x,z,k)=>{const v=Math.sin(x*12.9898+z*78.233+k*37.719)*43758.5453;return v-Math.floor(v)};
   for(const f of feats){const g=f.geometry;if(!g||g.x==null)continue;const x=g.x-o.E0,z=-(g.y-o.N0);if(Math.abs(x)>R||Math.abs(z)>R)continue;
-    if(!pb.isEmpty()&&x>pb.min.x&&x<pb.max.x&&z>pb.min.z&&z<pb.max.z)continue;if(inPatch(x,z))continue;
+    if(emp&&emp(x,z))continue;if(inPatch(x,z))continue;
     const a=f.attributes||{},H=Math.min(45,Math.max(2,+a.HAUTEUR_TOTALE||8)),y=hAt(x,z);
     const ht=Math.min(H*.45,Math.max(.6,+a.HAUTEUR_TRONC||H*.3));
     let rc=+a.RAYON_COURONNE||(+a.DIAMETRE_COURONNE||0)/2||H*.3;rc=Math.min(15,Math.max(rc,H*.25,.6));
@@ -1022,15 +1062,15 @@ async function loadOsm(o){const R=CTX.radius,[s,w]=lv95ToWgs(o.E0-R,o.N0-R),[n,e
   const q=`[out:json][timeout:25];way["building"](${s},${w},${n},${e});out geom;`;
   const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'content-type':'application/x-www-form-urlencoded'}});
   if(!r.ok)throw new Error('OpenStreetMap ne répond pas');const d=await r.json();
-  const pb=new THREE.Box3();for(const x of objs)if(role(x)==='p'&&!CTX.objs.includes(x))pb.union(x.geo.boundingBox);
+  const emp=empreinteProjet();
   const y0=groundY()-.03,geos=[];
   for(const wy of d.elements){if(!wy.geometry||wy.geometry.length<4)continue;
     const pts=wy.geometry.map(g=>{const [E,N]=wgsToLv95(g.lat,g.lon);return new THREE.Vector2(E-o.E0,N-o.N0)});
     const c=pts.reduce((a,p)=>a.add(p),new THREE.Vector2()).multiplyScalar(1/pts.length);
-    if(!pb.isEmpty()&&c.x>pb.min.x&&c.x<pb.max.x&&-c.y>pb.min.z&&-c.y<pb.max.z)continue;if(inPatch(c.x,-c.y))continue;
+    if(inPatch(c.x,-c.y))continue;if(emp){let touche=emp(c.x,-c.y);for(let k=0;k<pts.length&&!touche;k++){const p1=pts[k];touche=emp(p1.x*.7+c.x*.3,-(p1.y*.7+c.y*.3))}if(touche)continue}
     const t=wy.tags||{};let h=parseFloat(t.height)||(parseFloat(t['building:levels'])?parseFloat(t['building:levels'])*3+1:0)||9;
     const base=CTX.dem?CTX.dem(c.x+o.E0,c.y+o.N0)-CTX.hRef:y0;
-    try{const g=new THREE.ExtrudeGeometry(new THREE.Shape(pts),{depth:h+2,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,base-2,0);geos.push(g)}catch(e){}}
+    try{const g=new THREE.ExtrudeGeometry(new THREE.Shape(pts),{depth:h+2,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,base-2,0);const gn=g.toNonIndexed(),f2=decoupeCarre(gn.attributes.position.array,R-.15);if(!f2.length)continue;const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.BufferAttribute(f2,3));g2.computeVertexNormals();geos.push(g2)}catch(e){}}
   if(!geos.length)return 0;ctxObj(merge(geos),'Bâtiments (OSM)','#c9c6be');return geos.length}
 async function loadContext(what){if(CTX.busy)return;CTX.busy=true;const o=geoOrigin(),msg=[];
   try{clearCtx();hideDemoGround(true);
@@ -1648,7 +1688,7 @@ $('#me').onclick=async()=>{if(P.on){if(!P.me)joinDialog();else openPanel('partag
   if(P.api&&q.get('p')){const cle=q.get('cle');if(cle){store.set('mc.cle.'+q.get('p'),cle);history.replaceState(null,'','?p='+q.get('p'))}await openProject(q.get('p'),cle)}
   else if(q.get('p'))toast('Serveur de partage injoignable : projet en mode local')})();
 requestAnimationFrame(loop);
-window.__mc={CTX,controls,S,objs,views,importFiles,setCam,fly,openPanel,setTool,restoreView,saveView,cam:()=>cam,renderer,handles,P,THREE};
+window.__mc={empreinteProjet,CTX,controls,S,objs,views,importFiles,setCam,fly,openPanel,setTool,restoreView,saveView,cam:()=>cam,renderer,handles,P,THREE};
 }
 </script>
 </body>
