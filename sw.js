@@ -1,5 +1,5 @@
 // CoLabBau : copie locale de l'interface pour l'appli installée (réseau d'abord, copie en secours).
-const C = 'colabbau-v3';
+const C = 'colabbau-v4';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

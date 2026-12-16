@@ -36,7 +36,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .glass{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-#stage{position:fixed;inset:0}
+html{background:#eceef5}
+#stage{position:fixed;top:0;left:0;width:100vw;height:var(--vh,100lvh)}
+#sketch,#pins{height:var(--vh,100lvh)!important;bottom:auto!important}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
 #sketch{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none}
 #sketch.on{pointer-events:auto;cursor:crosshair}
@@ -392,6 +394,12 @@ body.presenting header,body.presenting #bar,body.presenting #panel,body.presenti
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+// Hauteur réelle de l'écran : en appli installée sur iPhone, innerHeight oublie la bande du bas.
+let _vh=window.innerHeight;const VH=()=>_vh;
+function measureVH(){let h=Math.max(window.innerHeight,document.documentElement.clientHeight);
+  if(navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches){const land=matchMedia('(orientation: landscape)').matches,a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height);h=Math.max(h,land?b:a)}
+  _vh=h;document.documentElement.style.setProperty('--vh',h+'px')}
+measureVH();addEventListener('orientationchange',()=>setTimeout(()=>{measureVH();resize()},300));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const toast=(t)=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
@@ -424,8 +432,8 @@ function sceneBg(){let v=BGS[S.env.bg]?.[1];if(!v)v=ST().bg||(isDark()?'#1c1c1c'
   scene.background=Array.isArray(v)?gradient(v[0],v[1]):new THREE.Color(v);req()}
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);persp.aspect=w/h;persp.updateProjectionMatrix();orthoFrustum();sk.width=w*devicePixelRatio;sk.height=h*devicePixelRatio;redrawSketch();req()}
-function orthoFrustum(){const a=innerWidth/innerHeight;const hh=ortho.userData.hh||40;const R=objs.length?bounds(false).getSize(new THREE.Vector3()).length():400;ortho.near=-R*2;ortho.far=R*2;ortho.left=-hh*a;ortho.right=hh*a;ortho.top=hh;ortho.bottom=-hh;ortho.updateProjectionMatrix()}
+function resize(){measureVH();const w=innerWidth,h=VH();renderer.setSize(w,h);persp.aspect=w/h;persp.updateProjectionMatrix();orthoFrustum();sk.width=w*devicePixelRatio;sk.height=h*devicePixelRatio;redrawSketch();req()}
+function orthoFrustum(){const a=innerWidth/VH();const hh=ortho.userData.hh||40;const R=objs.length?bounds(false).getSize(new THREE.Vector3()).length():400;ortho.near=-R*2;ortho.far=R*2;ortho.left=-hh*a;ortho.right=hh*a;ortho.top=hh;ortho.bottom=-hh;ortho.updateProjectionMatrix()}
 
 /* ---------- état ---------- */
 const S={concert:false,heat:false,style:'maquette',edges:true,shadows:true,env:{bg:'auto',date:(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})(),hour:15,lat:46.204,lon:6.143,place:'geneve',north:0,amb:1,sun:1},cut:'none',cutV:.5,flip:false,box:[0,0,0,1,1,1],guides:true,group:'cat',hidden:{cat:new Set(),lvl:new Set()},tool:null,camMode:'persp'};
@@ -580,11 +588,11 @@ function updGizmo(){
     if(S.cut==='z'){const z=mn.z+sz.z*v;set(c.x,c.y,z,sz.x*pad,sz.y*pad,0);h.position.set(c.x,c.y,z);h.userData={axis:2,key:'v'}}}
   req();
 }
-function sizeHandles(){const px=cam.isOrthographicCamera?(cam.top-cam.bottom)/cam.zoom/innerHeight:null;
-  for(const h of handles){if(!h.visible)continue;const k=px?px:2*Math.tan(persp.fov*Math.PI/360)*cam.position.distanceTo(h.position)/innerHeight;h.scale.setScalar(k*((h===hover||(drag&&h===drag.h))?11:8.5))}}
+function sizeHandles(){const px=cam.isOrthographicCamera?(cam.top-cam.bottom)/cam.zoom/VH():null;
+  for(const h of handles){if(!h.visible)continue;const k=px?px:2*Math.tan(persp.fov*Math.PI/360)*cam.position.distanceTo(h.position)/VH();h.scale.setScalar(k*((h===hover||(drag&&h===drag.h))?11:8.5))}}
 let hover=null,drag=null;
 const AX=[new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1)];
-function pickHandle(e){if(S.cut==='none'||!S.guides||S.tool)return null;ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,cam);
+function pickHandle(e){if(S.cut==='none'||!S.guides||S.tool)return null;ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/VH())*2+1);ray.setFromCamera(ndc,cam);
   const hs=ray.intersectObjects(handles.filter(h=>h.visible),true);return hs.length?hs[0].object.parent:null}
 function axisT(p0,d){const o=ray.ray.origin,rd=ray.ray.direction,w=p0.clone().sub(o),b=d.dot(rd),dd=d.dot(w),e=rd.dot(w),den=1-b*b;return Math.abs(den)<1e-6?null:(b*e-dd)/den}
 renderer.domElement.addEventListener('pointerdown',e=>{const h=pickHandle(e);if(!h)return;
@@ -593,7 +601,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{const h=pickHandle(e);if(
   const b=cutBounds(),sz=b.getSize(new THREE.Vector3()).getComponent(h.userData.axis)||1;
   renderer.domElement.style.cursor='grabbing';drag={h,d,p0:h.position.clone(),t0,sz,v0:h.userData.key==='v'?S.cutV:S.box[h.userData.key]};req()},{capture:true});
 renderer.domElement.addEventListener('pointermove',e=>{
-  if(drag){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,cam);const t=axisT(drag.p0,drag.d);if(t==null||drag.t0==null)return;
+  if(drag){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/VH())*2+1);ray.setFromCamera(ndc,cam);const t=axisT(drag.p0,drag.d);if(t==null||drag.t0==null)return;
     let v=drag.v0+(t-drag.t0)/drag.sz;const k=drag.h.userData.key;
     if(k==='v')S.cutV=Math.min(1,Math.max(0,v));
     else{const lo=k<3,o=lo?k+3:k-3;v=Math.min(1,Math.max(0,v));if(lo)v=Math.min(v,S.box[o]-.02);else v=Math.max(v,S.box[o]+.02);S.box[k]=v}
@@ -758,7 +766,7 @@ async function readIfc(data){
 /* ---------- interaction : sélection 3D ---------- */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function hit(cx,cy){
-  ndc.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(ndc,cam);
+  ndc.set(cx/innerWidth*2-1,-(cy/VH())*2+1);ray.setFromCamera(ndc,cam);
   const hs=ray.intersectObjects(objs.filter(o=>o.front.visible).map(o=>o.front),false);
   return hs.find(h=>!clipped(h.point));
 }
@@ -806,8 +814,8 @@ function walkStep(dt){
 
 /* ---------- croquis ---------- */
 const sk=$('#sketch'),sx=sk.getContext('2d');let strokes=[],cur=null,penColor='#e30613',shownSketch=null;
-function redrawSketch(){sx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);sx.clearRect(0,0,innerWidth,innerHeight);
-  if(shownSketch){sx.drawImage(shownSketch,0,0,innerWidth,innerHeight)}
+function redrawSketch(){sx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);sx.clearRect(0,0,innerWidth,VH());
+  if(shownSketch){sx.drawImage(shownSketch,0,0,innerWidth,VH())}
   sx.lineCap=sx.lineJoin='round';
   for(const s of strokes){sx.strokeStyle=s.c;sx.lineWidth=3;sx.beginPath();s.p.forEach(([x,y],i)=>i?sx.lineTo(x,y):sx.moveTo(x,y));sx.stroke()}}
 sk.addEventListener('pointerdown',e=>{if(S.tool!=='draw')return;sk.setPointerCapture(e.pointerId);cur={c:penColor,p:[[e.clientX,e.clientY]]};strokes.push(cur)});
@@ -817,7 +825,7 @@ $$('#drawbar .dot').forEach(b=>b.onclick=()=>{penColor=b.dataset.c;$$('#drawbar 
 $('#dundo').onclick=()=>{strokes.pop();redrawSketch()};
 $('#dclear').onclick=()=>{strokes=[];redrawSketch()};
 $('#dsave').onclick=async()=>{if(!strokes.length){toast('Dessinez d’abord sur la vue');return}
-  const c=document.createElement('canvas');c.width=Math.round(innerWidth);c.height=Math.round(innerHeight);const x=c.getContext('2d');x.lineCap=x.lineJoin='round';
+  const c=document.createElement('canvas');c.width=Math.round(innerWidth);c.height=Math.round(VH());const x=c.getContext('2d');x.lineCap=x.lineJoin='round';
   for(const s of strokes){x.strokeStyle=s.c;x.lineWidth=3;x.beginPath();s.p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()}
   const v=await saveView('Croquis',c.toDataURL('image/png'));if(v){strokes=[];setTool(null);openPanel('vues')}};
 controls.addEventListener('start',()=>{if(shownSketch){shownSketch=null;redrawSketch()}});
@@ -905,7 +913,15 @@ function buildGround(o,dem,ortho){const R=CTX.radius,n=dem?140:2,g=new THREE.Buf
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+1,c=a+n+1,d=c+1;idx.push(a,c,b,b,c,d)}
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const mat=ortho?new THREE.MeshLambertMaterial({map:ortho.tex}):null;
-  const t=ctxObj(g,'Terrain (swisstopo)','#d9d8cf',{noEdges:true,noCap:true,mat});t.front.castShadow=false;return t}
+  const t=ctxObj(g,'Terrain (swisstopo)','#d9d8cf',{noEdges:true,noCap:true,mat});t.front.castShadow=false;
+  // socle : une épaisseur sous le terrain, comme une maquette posée sur la table
+  let mn=Infinity;for(let k=1;k<pos.length;k+=3)mn=Math.min(mn,pos[k]);const base=mn-Math.max(4,R*.025),sk=[],V=(i,j)=>{const k=(j*(n+1)+i)*3;return[pos[k],pos[k+1],pos[k+2]]};
+  const edge=[];for(let i=0;i<n;i++)edge.push([V(i,0),V(i+1,0)]);for(let j=0;j<n;j++)edge.push([V(n,j),V(n,j+1)]);for(let i=n;i>0;i--)edge.push([V(i,n),V(i-1,n)]);for(let j=n;j>0;j--)edge.push([V(0,j),V(0,j-1)]);
+  for(const [a,b] of edge)sk.push(a[0],a[1],a[2],a[0],base,a[2],b[0],b[1],b[2],b[0],b[1],b[2],a[0],base,a[2],b[0],base,b[2]);
+  sk.push(-R,base,-R,R,base,-R,R,base,R,-R,base,-R,R,base,R,-R,base,R);
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sk,3));sg.computeVertexNormals();
+  const so=ctxObj(sg,'Terrain (swisstopo)','#bdb9ae',{noCap:true});so.front.material.side=THREE.DoubleSide;so.mat0=new THREE.MeshLambertMaterial({color:0xb7b2a6,side:THREE.DoubleSide});so.front.material=frontMat(so);so.front.castShadow=false;
+  return t}
 /* bâtiments swissBUILDINGS3D (3D Tiles, swisstopo) */
 const SB_ROOT='https://3d.geo.admin.ch/ch.swisstopo.swissbuildings3d.3d/v1/tileset.json';
 let gltfL=null;function gltfLoader(){if(gltfL)return gltfL;gltfL=new THREE.GLTFLoader();
@@ -1055,7 +1071,7 @@ const measG=new THREE.Group();
 const measMat=new THREE.LineBasicMaterial({color:0x5b5bf6,depthTest:false,transparent:true});
 function updMeas(){measG.clear();for(const m of measures){const g=new THREE.BufferGeometry().setFromPoints([m.a,m.b]);const l=new THREE.Line(g,measMat);l.renderOrder=20;measG.add(l)}gscene.userData.extra=measures.length>0||!!measA;req()}
 const fmt=x=>x.toFixed(2).replace('.',',');
-function measHtml(){if(!measures.length&&!measA)return '';const w=innerWidth,h=innerHeight;const P2=v=>{const d=v.clone().project(cam);return d.z>1?null:[(d.x+1)/2*w,(1-d.y)/2*h]};let o='';
+function measHtml(){if(!measures.length&&!measA)return '';const w=innerWidth,h=VH();const P2=v=>{const d=v.clone().project(cam);return d.z>1?null:[(d.x+1)/2*w,(1-d.y)/2*h]};let o='';
   for(const m of measures){const a=P2(m.a),b=P2(m.b),c=P2(m.a.clone().add(m.b).multiplyScalar(.5));if(!a||!b||!c)continue;const dh=Math.abs(m.b.y-m.a.y);
     o+=`<i class="md" style="left:${a[0]}px;top:${a[1]}px"></i><i class="md" style="left:${b[0]}px;top:${b[1]}px"></i><div class="ml" style="left:${c[0]}px;top:${c[1]}px">${fmt(m.a.distanceTo(m.b))} m${dh>.05?`<small>↕ ${fmt(dh)} m</small>`:''}</div>`}
   if(measA){const a=P2(measA);if(a)o+=`<i class="md" style="left:${a[0]}px;top:${a[1]}px"></i>`}return o}
@@ -1066,7 +1082,7 @@ async function exportPdf(){
   loading('Préparation du PDF…');
   try{await loadScript('lib/jspdf.umd.min.js');
     const W=400,H=257,pxW=2400,pxH=Math.round(pxW*H/W),SC=[50,100,200,250,500,1000,2000,2500,5000,10000];
-    const old={w:innerWidth,h:innerHeight,hh:ortho.userData.hh,zoom:cam.zoom,aspect:persp.aspect};
+    const old={w:innerWidth,h:VH(),hh:ortho.userData.hh,zoom:cam.zoom,aspect:persp.aspect};
     let scale=null;
     if(cam.isOrthographicCamera){const worldW=(ortho.right-ortho.left)/ortho.zoom;scale=SC.find(x=>x>=worldW*1000/W)||10000;
       ortho.userData.hh=(W*scale/1000)/(pxW/pxH)/2;ortho.zoom=1}
@@ -1121,7 +1137,7 @@ function updHeat(){heatG.clear();if(S.heat){const y=bounds(false).min.y+.4,g=new
   for(const n of notes){const w=1+Math.max(0,ups(n)-downs(n))*.25;for(const gg of [g,g2]){const m=new THREE.Mesh(gg,heatMat);m.position.set(n.p[0],y,n.p[2]);m.scale.setScalar(Math.min(2.2,w));heatG.add(m)}}}req()}
 let measures=[],measA=null;
 function drawPins(){
-  const w=innerWidth,h=innerHeight,v=new THREE.Vector3();let html='';
+  const w=innerWidth,h=VH(),v=new THREE.Vector3();let html='';
   if(!S.concert&&S.tool!=='note'){pinsEl.innerHTML=measHtml();return}
   notes.forEach((n,i)=>{v.set(...n.p);if(clipped(v))return;const d=v.clone().project(cam);if(d.z>1||d.z<-1||Math.abs(d.x)>1.05||Math.abs(d.y)>1.05)return;
     if(occluded(v))return;const x=(d.x+1)/2*w,y=(1-d.y)/2*h,c=(CATS[n.cat]||CATS.remarque)[1];
