@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>collab.Bau</title>
 <meta name="claude:search" content="collab.Bau est une visionneuse 3D web pour la coordination et la concertation autour de projets d'architecture et d'urbanisme, dans l'esprit de Modelo. On y ouvre une maquette IFC ou GLB, on fait des coupes et des vues axonométriques, on masque des calques, on se promène, on enregistre des points de vue, on annote, on dessine et on discute. Style graphique suisse épuré, noir et blanc avec un accent rouge.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%229%22 fill=%22%235b5bf6%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -48,8 +48,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));pointer-events:none}
 header>*{pointer-events:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:var(--r-bouton);box-shadow:var(--sh-b)}
-.brand .logo{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;color:#fff;flex:none}
-.brand .logo svg{width:18px;height:18px;stroke-width:2}
+.brand .logo{width:34px;height:34px;border-radius:10px;overflow:hidden;display:grid;place-items:center;color:#fff;flex:none}
+.brand .logo img{width:100%;height:100%;display:block}
 .brand h1{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
 .brand p{margin:1px 0 0;font-size:12px;color:var(--mute)}
 .tr{display:flex;gap:8px}
@@ -306,7 +306,7 @@ body.presenting header,body.presenting #bar,body.presenting #panel,body.presenti
 #dlg .row button{min-height:44px;padding:0 18px;border-radius:12px;font-weight:600;background:var(--surface-2)}
 #dlg .row button[type=submit]{background:var(--on);color:var(--on-ink)}
 #install{position:fixed;left:8px;right:8px;top:calc(68px + env(safe-area-inset-top));display:none;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:var(--r-carte);box-shadow:var(--sh-p);z-index:8}
-#install.on{display:flex}#install .logo{width:40px;height:40px;border-radius:11px;background:var(--grad);color:#fff;display:grid;place-items:center;flex:none}#install .logo svg{width:22px;height:22px}
+#install.on{display:flex}#install .logo{width:44px;height:44px;border-radius:12px;overflow:hidden;flex:none}#install .logo img{width:100%;height:100%;display:block}
 #install div{flex:1}#install b{display:block;font-size:14px}#install small{color:var(--mute);font-size:12.5px;line-height:1.35;display:block}
 #install #instok{min-height:38px;padding:0 14px;border-radius:12px;background:var(--grad);color:#fff;font-weight:600;font-size:13px}#install #instno{width:32px;height:32px;border-radius:50%;background:var(--surface-2);font-size:18px;flex:none}
 #feat{position:fixed;left:12px;top:84px;width:min(320px,calc(100vw - 24px));max-height:50vh;overflow:auto;border-radius:var(--r-carte);box-shadow:var(--sh-p);padding:12px 14px;display:none;z-index:4}#feat.on{display:block}
@@ -328,7 +328,7 @@ body.presenting header,body.presenting #bar,body.presenting #panel,body.presenti
 <div id="pins"></div>
 
 <header>
-  <div class="brand glass"><span class="logo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l8-5 8 5v10H4z"/><path d="M9 19v-6h6v6"/></svg></span><div><h1>collab.Bau</h1><p id="proj">Îlot de démonstration · données fictives</p></div></div>
+  <div class="brand glass"><span class="logo"><img src="icon.svg" alt=""></span><div><h1>collab.Bau</h1><p id="proj">Îlot de démonstration · données fictives</p></div></div>
   <div class="tr"><button class="btn glass" id="compass" title="Nord · cliquer pour regarder vers le nord" aria-label="Boussole"><svg viewBox="0 0 24 24" class="i" style="transition:transform .1s"><path d="M12 3l4 9h-8z" fill="#5b5bf6" stroke="#5b5bf6"/><path d="M12 21l-4-9h8z" fill="none"/></svg></button>
     <button class="btn glass" id="fit" title="Recadrer sur la maquette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg><span>Recadrer</span></button>
     <button class="btn glass" id="concert" title="Passer en mode concertation : avis, votes et discussion en direct"><span class="sw2"><i></i></span><span>Concertation</span><b>0</b></button>

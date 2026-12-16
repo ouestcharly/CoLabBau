@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f5cff"/>
+      <stop offset="1" stop-color="#a259f7"/>
+    </linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5b5bf6"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".25" cy=".15" r=".8">
+      <stop offset="0" stop-color="#fff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#glow)"/>
+  <!-- bulle de dialogue -->
+  <path d="M132 112h248a44 44 0 0 1 44 44v170a44 44 0 0 1-44 44H226l-70 58c-8 6-18 1-18-9v-49h-6a44 44 0 0 1-44-44V156a44 44 0 0 1 44-44z" fill="#fff"/>
+  <!-- ville -->
+  <g>
+    <rect x="148" y="236" width="52" height="82" rx="5" fill="#8b5cf6" opacity=".55"/>
+    <rect x="206" y="160" width="62" height="158" rx="5" fill="url(#b)"/>
+    <g fill="#fff"><rect x="218" y="176" width="14" height="14" rx="2"/><rect x="242" y="176" width="14" height="14" rx="2"/><rect x="218" y="202" width="14" height="14" rx="2"/><rect x="242" y="202" width="14" height="14" rx="2"/><rect x="218" y="228" width="14" height="14" rx="2"/><rect x="242" y="228" width="14" height="14" rx="2"/><rect x="218" y="254" width="14" height="14" rx="2"/><rect x="242" y="254" width="14" height="14" rx="2"/></g>
+    <path d="M274 318v-78l40-30 40 30v78z" fill="#5b5bf6"/>
+    <rect x="302" y="276" width="24" height="42" rx="3" fill="#fff"/>
+    <rect x="360" y="252" width="22" height="66" rx="4" fill="#8b5cf6" opacity=".55"/>
+    <rect x="132" y="318" width="264" height="8" rx="4" fill="#5b5bf6" opacity=".35"/>
+  </g>
+  <!-- pastille participation -->
+  <circle cx="392" cy="128" r="46" fill="#12b886" stroke="#fff" stroke-width="14"/>
+  <path d="M372 129l14 14 26-28" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
