@@ -271,6 +271,11 @@ function frontMat(color){
 const backMat=new THREE.MeshBasicMaterial({color:0x2a2a28,side:THREE.BackSide,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:4});
 const edgeMat=new THREE.LineBasicMaterial({color:0x111111,transparent:true,opacity:.35});
 
+const stBack=new THREE.MeshBasicMaterial({side:THREE.BackSide,colorWrite:false,depthWrite:false,depthTest:false,stencilWrite:true,stencilFunc:THREE.AlwaysStencilFunc,stencilFail:THREE.IncrementWrapStencilOp,stencilZFail:THREE.IncrementWrapStencilOp,stencilZPass:THREE.IncrementWrapStencilOp});
+const stFront=new THREE.MeshBasicMaterial({side:THREE.FrontSide,colorWrite:false,depthWrite:false,depthTest:false,stencilWrite:true,stencilFunc:THREE.AlwaysStencilFunc,stencilFail:THREE.DecrementWrapStencilOp,stencilZFail:THREE.DecrementWrapStencilOp,stencilZPass:THREE.DecrementWrapStencilOp});
+const capMat=new THREE.MeshBasicMaterial({color:0x2a2a28,side:THREE.DoubleSide,stencilWrite:true,stencilRef:0,stencilFunc:THREE.NotEqualStencilFunc,stencilFail:THREE.KeepStencilOp,stencilZFail:THREE.KeepStencilOp,stencilZPass:THREE.KeepStencilOp});
+const caps=[0,1,2,3,4].map((_,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),capMat);m.renderOrder=2;m.visible=false;scene.add(m);return m});
+caps[caps.length-1].onAfterRender=r=>r.clearStencil();
 function addObj(geo,cat,lvl,color){
   geo.computeBoundingBox();geo.computeBoundingSphere();
   if(!geo.attributes.normal)geo.computeVertexNormals();
@@ -278,7 +283,8 @@ function addObj(geo,cat,lvl,color){
   const back=new THREE.Mesh(geo,backMat);
   const o={front,back,edges:null,cat,lvl,color,geo};
   if(geo.attributes.position.count<400000){o.edges=new THREE.LineSegments(new THREE.EdgesGeometry(geo,28),edgeMat);root.add(o.edges)}
-  root.add(front,back);objs.push(o);
+  o.sb=new THREE.Mesh(geo,stBack);o.sf=new THREE.Mesh(geo,stFront);o.sb.renderOrder=o.sf.renderOrder=1;o.sb.visible=o.sf.visible=false;
+  root.add(front,back,o.sb,o.sf);objs.push(o);
   if(!cats.has(cat))cats.set(cat,color);
   if(!lvls.has(lvl))lvls.set(lvl,null);
   return o;
@@ -286,17 +292,17 @@ function addObj(geo,cat,lvl,color){
 function applyStyle(){
   for(const k in matCache){matCache[k].dispose();delete matCache[k]}
   const dark=isDark();
-  backMat.color.set(S.style==='trait'?(dark?0xdddddd:0x111111):(S.style==='couleurs'?0x444444:0x2a2a28));
+  backMat.color.set(S.style==='trait'?(dark?0xdddddd:0x111111):(S.style==='couleurs'?0x444444:0x2a2a28));capMat.color.copy(backMat.color);
   edgeMat.color.set(dark&&S.style==='trait'?0xf0f0f0:0x111111);
   edgeMat.opacity=S.style==='trait'?.9:(S.style==='couleurs'?.18:.35);
-  renderer.shadowMap.enabled=S.shadows&&S.style!=='trait';
+  renderer.shadowMap.enabled=S.shadows&&S.style!=='trait'&&S.cut==='none';
   hemi.intensity=S.style==='trait'?1:.75;sun.intensity=S.style==='trait'?0:.65;
   for(const o of objs){o.front.material=frontMat(o.color);o.front.castShadow=o.front.receiveShadow=renderer.shadowMap.enabled;if(o.edges)o.edges.visible=o.front.visible&&S.edges}
   scene.traverse(x=>{if(x.material)x.material.needsUpdate=true});
   sceneBg();
 }
 function applyVis(){
-  for(const o of objs){const v=!S.hidden.cat.has(o.cat)&&!S.hidden.lvl.has(o.lvl);o.front.visible=o.back.visible=v;if(o.edges)o.edges.visible=v&&S.edges}
+  const cut=S.cut!=='none';for(const o of objs){const v=!S.hidden.cat.has(o.cat)&&!S.hidden.lvl.has(o.lvl);o.front.visible=o.back.visible=v;o.sb.visible=o.sf.visible=v&&cut;if(o.edges)o.edges.visible=v&&S.edges}
   req();
 }
 
@@ -323,7 +329,13 @@ function applyCut(){
     planes[1].set(new THREE.Vector3(-1,0,0),c.x+sz.x*w/2+.001);planes[2].set(new THREE.Vector3(1,0,0),-(c.x-sz.x*w/2)+.001);
     planes[3].set(new THREE.Vector3(0,0,-1),c.z+sz.z*d/2+.001);planes[4].set(new THREE.Vector3(0,0,1),-(c.z-sz.z*d/2)+.001);
     list=planes.slice(0,5)}
-  renderer.clippingPlanes=list;req();
+  renderer.clippingPlanes=list;
+  const R=sz.length()*3+10,q=new THREE.Vector3();
+  caps.forEach((m,i)=>{const p=list[i];m.visible=!!p;if(!p)return;
+    p.coplanarPoint(q);q.addScaledVector(p.normal,.002);q.add(p.normal.clone().multiplyScalar(0));
+    const pc=p.projectPoint(c,new THREE.Vector3()).addScaledVector(p.normal,.002);
+    m.position.copy(pc);m.scale.set(R,R,1);m.lookAt(pc.clone().add(p.normal))});
+  applyStyle();applyVis();
 }
 const clipped=p=>renderer.clippingPlanes.some(pl=>pl.distanceToPoint(p)<0);
 
@@ -389,7 +401,7 @@ function buildDemo(){
 const IFCNAMES={IFCWALL:'Murs',IFCWALLSTANDARDCASE:'Murs',IFCSLAB:'Dalles',IFCROOF:'Toitures',IFCWINDOW:'Fenêtres',IFCDOOR:'Portes',IFCCOLUMN:'Poteaux',IFCBEAM:'Poutres',IFCSTAIR:'Escaliers',IFCSTAIRFLIGHT:'Escaliers',IFCRAMP:'Rampes',IFCRAMPFLIGHT:'Rampes',IFCRAILING:'Garde-corps',IFCCOVERING:'Revêtements',IFCFURNISHINGELEMENT:'Mobilier',IFCFURNITURE:'Mobilier',IFCPLATE:'Façades',IFCMEMBER:'Façades',IFCCURTAINWALL:'Façades',IFCSITE:'Terrain',IFCGEOGRAPHICELEMENT:'Terrain',IFCBUILDINGELEMENTPROXY:'Objets',IFCFOOTING:'Fondations',IFCPILE:'Fondations',IFCFLOWTERMINAL:'Technique',IFCFLOWSEGMENT:'Technique'};
 const prettyIfc=n=>{n=String(n).toUpperCase();return IFCNAMES[n]||(n.replace(/^IFC/,'').toLowerCase().replace(/^./,c=>c.toUpperCase()))};
 function clearDemo(){
-  for(let i=objs.length-1;i>=0;i--){const o=objs[i];root.remove(o.front,o.back);if(o.edges){root.remove(o.edges);o.edges.geometry.dispose()}o.geo.dispose()}
+  for(let i=objs.length-1;i>=0;i--){const o=objs[i];root.remove(o.front,o.back,o.sb,o.sf);if(o.edges){root.remove(o.edges);o.edges.geometry.dispose()}o.geo.dispose()}
   objs.length=0;cats.clear();lvls.clear();S.hidden.cat.clear();S.hidden.lvl.clear();demo=false;
 }
 function loading(t){$('#load').classList.toggle('on',!!t);if(t)$('#loadt').textContent=t}
