@@ -101,7 +101,7 @@ body:not(.concert) .c-only{display:none!important}
 #panel .hd button svg{width:16px;height:16px}
 #panel .bd{overflow-y:auto;overscroll-behavior:contain;padding:6px 18px 18px;flex:1}
 .grip{display:none}
-@media(max-width:600px){#panel{left:0;right:0;top:auto;bottom:0;width:auto;height:56vh;border-radius:var(--r-carte) var(--r-carte) 0 0;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+@media(max-width:600px){#panel{left:8px;right:8px;top:auto;bottom:calc(80px + env(safe-area-inset-bottom));width:auto;height:min(54vh,calc(100vh - 170px));border-radius:var(--r-carte);z-index:5}
 #panel.on{animation:sheet .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes sheet{from{transform:translateY(30%);opacity:.5}to{transform:none;opacity:1}}
 .grip{display:block;width:40px;height:5px;border-radius:3px;background:rgba(0,0,0,.45);margin:8px auto 0}}
@@ -343,9 +343,10 @@ body.presenting header,body.presenting #bar,body.presenting #panel,body.presenti
 
 <nav id="bar" class="glass">
   <button data-p="vues"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Vues</button>
+  <button data-p="ctx"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20l6-9 4 5 3-4 7 8z"/><path d="M3 20h18"/><circle cx="16.5" cy="6" r="2"/></svg>Contexte</button>
   <button data-p="coupe"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4-8 4z"/><path d="M4 8v8l8 4 8-4V8"/><path d="M2 13h20" stroke-dasharray="2.5 2.5"/></svg>Coupe</button>
   <button data-p="style"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>Style</button>
-  <button data-p="env"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Environ.</button>
+  <button data-p="env"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Soleil</button>
   <button data-p="calques"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>Calques</button>
   <span class="sep"></span><button data-t="walk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="4" r="1.8"/><path d="M9 21l2.2-6.2M11.2 14.8l2.8 2.7V21M8 11.5l3-3.3 3.3.8 2 3"/><path d="M11 8.2l.2 6.6"/></svg>Promenade</button>
   <button data-t="mesure"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg>Mesure</button>
@@ -974,7 +975,7 @@ async function loadContext(what){if(CTX.busy)return;CTX.busy=true;const o=geoOri
 const SITG='https://vector.sitg.ge.ch/arcgis/rest/services/';
 const SITG_PRE=[['CAD_PARCELLE_MENSU','Parcelles'],['CAD_BATIMENT_HORSOL','Bâtiments hors-sol'],['DPS_RAC_VALIDE','Recensement architectural'],['Hosted/AGGLO_RTGE_RESEAU_HYDRO','Cours d’eau'],['AGGLO_COMMUNES','Communes']];
 const SLCOL=['#5b5bf6','#ff6b4a','#12b886','#f59f00','#d6336c','#1c7ed6','#7048e8','#2b8a3e'];
-const SL=[];let sitgCat=null;
+const SL=[];let sitgCat=null,ctab2='sw';
 const hAt=(x,z)=>CTX.dem?CTX.dem(geoOrigin().E0+x,geoOrigin().N0-z)-CTX.hRef:groundY()-.03;
 function dens(pts,step){const o=[];for(let i=0;i<pts.length-1;i++){const [a,b]=[pts[i],pts[i+1]],d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(d/step));for(let k=0;k<n;k++)o.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}o.push(pts[pts.length-1]);return o}
 async function sitgLoad(svc,label){const o=geoOrigin();
@@ -1331,7 +1332,7 @@ function compass(){const c=$('#compass');if(!c)return;let yaw;
 
 /* ---------- panneaux ---------- */
 let panel=null;
-const TITLES={vues:'Vues',coupe:'Coupe',style:'Style graphique',env:'Environnement',calques:'Calques',notes:'Concertation',tchat:'Tchat',partage:'Partager le projet'};
+const TITLES={vues:'Vues',coupe:'Coupe',style:'Style graphique',env:'Soleil et ombres',ctx:'Contexte réel',calques:'Calques',notes:'Concertation',tchat:'Tchat',partage:'Partager le projet'};
 function openPanel(p){panel=p;$('#panel').classList.add('on');$('#ptitle').textContent=TITLES[p];const db=$(`#bar [data-p="${p}"] .dot`);if(db)db.remove();renderPanel();syncBar()}
 function closePanel(){panel=null;$('#panel').classList.remove('on');syncBar()}
 $('#pclose').onclick=closePanel;
@@ -1360,18 +1361,24 @@ function renderPanel(){
     h+=`<div class="lab">Fond</div>`+seg('bg',Object.entries(BGS).map(([k,v])=>[k,k==='auto'?'Auto':v[0]]),S.env.bg);
     h+=`<label class="sw"><input type="checkbox" id="ed" ${S.edges?'checked':''}> Arêtes</label>`;
   }
-  if(panel==='env'){const E=S.env,go=geoOrigin();
-    h+=`<div class="ctx"><div class="lab" style="margin-top:0">Contexte swisstopo 3D</div>${go.geo?`<p class="hint">Maquette géoréférencée : le contexte se place à ses coordonnées (MN95).</p>`:`<div class="copy"><input class="field" id="addr" placeholder="Adresse, lieu, commune" value="${esc(E.placeLabel||'')}"><button class="chipb" id="addrgo">Chercher</button></div><div id="addrres"></div>`}
+  if(panel==='ctx'){const E=S.env,go=geoOrigin();
+    h+=seg('ctab2',[['sw','swisstopo 3D'],['sitg','Données SITG']],ctab2);
+    if(ctab2==='sw'){
+    h+=`<div class="ctx" style="margin-top:12px"><div class="lab" style="margin-top:0">Terrain, bâtiments et orthophoto</div>${go.geo?`<p class="hint">Maquette géoréférencée : le contexte se place à ses coordonnées (MN95).</p>`:`<div class="copy"><input class="field" id="addr" placeholder="Adresse, lieu, commune" value="${esc(E.placeLabel||'')}"><button class="chipb" id="addrgo">Chercher</button></div><div id="addrres"></div>`}
       <button class="full red" id="ctx3d">Charger terrain, bâtiments et orthophoto</button>
       <div class="two"><button class="full" id="ctxortho">Orthophoto seule</button><button class="full" id="ctxosm">Bâtiments OSM</button></div>
       <div class="lab">Rayon du contexte · <b id="rl">${CTX.radius} m</b></div>${range('rad',CTX.radius,150,800,50)}
       ${CTX.objs.length?`<button class="full" id="ctxclear">Retirer le contexte</button>`:''}
       <p class="hint" style="margin-top:8px">Terrain swissALTI3D, bâtiments swissBUILDINGS3D et orthophoto SWISSIMAGE (swisstopo). Le style « Blanc et orthophoto » montre la photo au sol.</p></div>`;
-    h+=`<div class="ctx"><div class="lab" style="margin-top:0">Données SITG (Genève) · analyse spatiale</div><div class="filters" style="margin:4px 0 8px;flex-wrap:wrap">${SITG_PRE.map(([k,l])=>`<button data-sitg="${esc(k)}" data-sl="${esc(l)}" class="${SL.find(x=>x.svc===k)?'on':''}">${esc(l)}</button>`).join('')}</div>
+    }else{
+    h+=`<div class="ctx" style="margin-top:12px"><div class="lab" style="margin-top:0">Données SITG (Genève) · analyse spatiale</div><p class="hint" style="margin:0 0 6px">Couches du canton de Genève autour du projet (rayon ${CTX.radius} m). Lieu du projet : onglet swisstopo 3D.</p><div class="filters" style="margin:4px 0 8px;flex-wrap:wrap">${SITG_PRE.map(([k,l])=>`<button data-sitg="${esc(k)}" data-sl="${esc(l)}" class="${SL.find(x=>x.svc===k)?'on':''}">${esc(l)}</button>`).join('')}</div>
       <div class="copy"><input class="field" id="sitgq" placeholder="Chercher une couche (zones, arbres, bruit…)"><button class="chipb" id="sitggo">Chercher</button></div><div id="sitgres"></div>
       ${SL.map(l=>`<label class="ly"><input type="checkbox" data-slon="${esc(l.svc)}" ${l.on?'checked':''}><span class="c" style="background:${l.col}"></span><span>${esc(l.label)}</span><small>${l.feats.length}</small><button data-slrm="${esc(l.svc)}">Retirer</button></label>`).join('')}
       ${SL.length?`<p class="hint" style="margin-top:6px">Touchez la maquette pour lire les attributs d’un objet.</p>`:''}</div>`;
-    h+=`<div class="lab">Lieu (soleil)</div><select id="place" class="field">${E.place==='custom'?`<option value="custom" selected>${esc(E.placeLabel||'Lieu choisi')}</option>`:''}${Object.entries(PLACES).map(([k,p])=>`<option value="${k}" ${E.place===k?'selected':''}>${esc(p[0])}</option>`).join('')}</select>`;
+    }
+  }
+  if(panel==='env'){const E=S.env,go=geoOrigin();
+    h+=`<div class="lab" style="margin-top:4px">Lieu</div><select id="place" class="field">${E.place==='custom'?`<option value="custom" selected>${esc(E.placeLabel||'Lieu choisi')}</option>`:''}${Object.entries(PLACES).map(([k,p])=>`<option value="${k}" ${E.place===k?'selected':''}>${esc(p[0])}</option>`).join('')}</select>`;
     h+=`<div class="two"><div><div class="lab">Date</div><input type="date" id="date" class="field" value="${esc(E.date)}"></div><div><div class="lab">Raccourcis</div><div class="seg" id="dq"><button data-v="06-21" title="Solstice d’été">Été</button><button data-v="03-20" title="Équinoxe de printemps">Mars</button><button data-v="12-21" title="Solstice d’hiver">Hiver</button></div></div></div>`;
     h+=`<div class="lab">Heure · <b id="hl">${hhmm(E.hour)}</b> <span id="sunst"></span></div>${range('hr',E.hour,4,22,.25)}`;
     h+=`<div class="two"><button class="full${AN.k==='jour'?' red':''}" data-anim="jour">${AN.k==='jour'?'Arrêter':'Animer la journée'}</button><button class="full${AN.k==='annee'?' red':''}" data-anim="annee">${AN.k==='annee'?'Arrêter':'Animer l’année'}</button></div>`;
@@ -1448,6 +1455,7 @@ $('#pbody').addEventListener('click',e=>{
     if(id==='vt'||id==='vf'){const D={persp:[[1,.75,1.1],0],axo:[[1,1.15,1],1],plan:[[0,1,.0001],1],fs:[[0,.05,1],1],fn:[[0,.05,-1],1],fe:[[1,.05,0],1],fo:[[-1,.05,0],1]}[v];fly(new THREE.Vector3(...D[0]),D[1]);modeLabel(id==='vf'?'Façade '+sb.textContent.toLowerCase():sb.textContent)}
     if(id==='ct'){S.cut=v;if(v==='box'&&S.box.length!==6)S.box=[0,0,0,1,1,1];applyCut();renderPanel()}
     if(id==='ctab'){ctab=v;renderPanel()}
+    if(id==='ctab2'){ctab2=v;renderPanel()}
     if(id==='bg'){S.env.bg=v;sceneBg();renderPanel()}
     if(id==='dq'){S.env.date=S.env.date.slice(0,4)+'-'+v;placeSun();renderPanel()}
     if(id==='gp'){S.group=v;renderPanel()}
