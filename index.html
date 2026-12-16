@@ -1189,7 +1189,7 @@ function ask(title,fields,intro,okLabel,cancelLabel){return new Promise(res=>{
 })}
 
 /* ---------- ambiance ---------- */
-const PLACES={geneve:['Genève',46.204,6.143],lausanne:['Lausanne',46.519,6.632],fribourg:['Fribourg',46.806,7.161],neuchatel:['Neuchâtel',46.990,6.931],sion:['Sion',46.233,7.360],berne:['Berne',46.948,7.447],bale:['Bâle',47.559,7.588],zurich:['Zurich',47.377,8.540],lugano:['Lugano',46.004,8.951],annecy:['Annecy',45.899,6.129],lyon:['Lyon',45.764,4.836],paris:['Paris',48.857,2.352]};
+const PLACES={geneve:['Genève',46.204,6.143],zurich:['Zurich',47.377,8.540],bale:['Bâle',47.559,7.588],lausanne:['Lausanne',46.519,6.632],berne:['Berne',46.948,7.447],winterthour:['Winterthour',47.500,8.724],lucerne:['Lucerne',47.050,8.309],saintgall:['Saint-Gall',47.424,9.377],lugano:['Lugano',46.004,8.951],bienne:['Bienne',47.137,7.247],thoune:['Thoune',46.758,7.628],fribourg:['Fribourg',46.806,7.161],neuchatel:['Neuchâtel',46.990,6.931],sion:['Sion',46.233,7.360],coire:['Coire',46.850,9.532]};
 const hhmm=h=>Math.floor(h)+'h'+String(Math.round(h%1*60)).padStart(2,'0');
 function sunStatus(){const e=$('#sunst');if(!e)return;const {alt,az}=sunPos();const dirs=['N','NE','E','SE','S','SO','O','NO'];
   e.textContent=alt<=0?'· soleil couché':'· soleil à '+Math.round(alt*180/Math.PI)+'° au '+dirs[Math.round(az*180/Math.PI/45)%8]}
