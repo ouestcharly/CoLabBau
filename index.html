@@ -960,11 +960,16 @@ const FONDS={ortho:{t:'Orthophoto',l:'ch.swisstopo.swissimage',f:'jpeg',z:26},ca
   perso:{t:'Mon plan'}};
 const WRES={20:10,21:5,22:2.5,23:2,24:1.5,25:1,26:.5,27:.25,28:.1};let _lcfg=null;
 async function wmtsTemps(l){try{if(!_lcfg)_lcfg=await (await fetch('https://api3.geo.admin.ch/rest/services/api/MapServer/layersConfig?lang=fr')).json();const c=_lcfg[l];return (c&&c.timestamps)||[]}catch(e){return[]}}
-const fondNom=k=>k&&k.startsWith('sitg:')?k.slice(5).replace(/_/g,' ').toLowerCase():(FONDS[k]||FONDS.ortho).t;
+const fondNom=k=>k==='wms'?((S.env.wms&&S.env.wms.titre)||'Flux WMS'):k&&k.startsWith('sitg:')?k.slice(5).replace(/_/g,' ').toLowerCase():(FONDS[k]||FONDS.ortho).t;
 async function loadFond(o){const R=CTX.radius,k=S.env.fond||'ortho',px=Math.min(4096,Math.ceil(2*R/.25)),cv=document.createElement('canvas');cv.width=cv.height=px;const cx=cv.getContext('2d');
   cx.fillStyle='#f3f2ee';cx.fillRect(0,0,px,px);const sc=px/(2*R),W=o.E0-R,N=o.N0+R;
   const img=u=>new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=u});
   if(k==='perso'){const P0=CTX.perso;if(!P0)throw new Error('importez d’abord un plan géoréférencé');cx.drawImage(P0.cv,(P0.W-W)*sc,(N-P0.N)*sc,(P0.E-P0.W)*sc,(P0.N-P0.S)*sc)}
+  else if(k==='wms'){const Wm=S.env.wms;if(!Wm)throw new Error('choisissez d’abord une couche WMS');loading('Flux WMS…');
+    let crs='EPSG:2056',bb=`${o.E0-R},${o.N0-R},${o.E0+R},${o.N0+R}`;
+    if(Wm.crs&&!Wm.crs.includes('EPSG:2056')&&Wm.crs.includes('EPSG:3857')){const m=(E,N)=>{const [la,lo]=lv95ToWgs(E,N);return[lo*RAD*6378137,Math.log(Math.tan(Math.PI/4+la*RAD/2))*6378137]},a=m(o.E0-R,o.N0-R),b2=m(o.E0+R,o.N0+R);crs='EPSG:3857';bb=`${a[0]},${a[1]},${b2[0]},${b2[1]}`}
+    const u=wmsUrl(Wm.url,{SERVICE:'WMS',VERSION:'1.3.0',REQUEST:'GetMap',LAYERS:Wm.couche,STYLES:'',CRS:crs,BBOX:bb,WIDTH:2048,HEIGHT:2048,FORMAT:'image/png',TRANSPARENT:'FALSE'});
+    const im=await img(u);if(!im)throw new Error('le flux WMS ne répond pas (https et autorisation CORS nécessaires)');cx.drawImage(im,0,0,px,px)}
   else if(k.startsWith('sitg:')){loading('Fond SITG…');const im=await img(`https://raster.sitg.ge.ch/arcgis/rest/services/${k.slice(5)}/MapServer/export?bbox=${o.E0-R},${o.N0-R},${o.E0+R},${o.N0+R}&bboxSR=2056&imageSR=2056&size=2048,2048&format=jpg&transparent=false&f=image`);
     if(!im)throw new Error('fond SITG indisponible');cx.drawImage(im,0,0,px,px)}
   else{const F=FONDS[k]||FONDS.ortho,X0=2420000,Y0=1350000;let ok=0;const temps=['current'];
@@ -976,7 +981,7 @@ async function loadFond(o){const R=CTX.radius,k=S.env.fond||'ortho',px=Math.min(
         if(im){ok++;cx.drawImage(im,(X0+col*ts-W)*sc,(N-(Y0-row*ts))*sc,ts*sc+.5,ts*sc+.5)}}))}
     if(!ok)throw new Error(F.t+' indisponible ici')}
   const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;return{tex}}
-async function setFond(k){S.env.fond=k;if(!CTX.ground||!CTX.o){renderPanel();return}
+async function setFond(k){S.env.fond=k;if(P.on)api('/meta',{method:'PATCH',json:{env:S.env}}).catch(()=>{});if(!CTX.ground||!CTX.o){renderPanel();return}
   try{const f=await loadFond(CTX.o),g=CTX.ground;if(g.mat0&&g.mat0.map)g.mat0.map.dispose();if(!g.mat0)g.mat0=new THREE.MeshLambertMaterial({map:f.tex});else{g.mat0.map=f.tex;g.mat0.needsUpdate=true}
     if(!ST().tex)S.style='blancortho';applyStyle();toast('Fond : '+fondNom(k))}catch(e){toast(e.message)}loading(null);renderPanel();req()}
 /* plan géoréférencé importé (QGIS : GeoTIFF, ou PNG/JPEG + fichier de calage .pgw/.jgw/.wld) */
@@ -1002,6 +1007,16 @@ async function importPlan(files){const img=files.find(f=>/\.(tiff?|png|jpe?g)$/i
     if(Math.hypot(cxE-o.E0,cxN-o.N0)>CTX.radius*1.5)toast('Le plan est à '+(Math.hypot(cxE-o.E0,cxN-o.N0)/1000).toFixed(1)+' km du projet : vérifiez le lieu');
     loading(null);await setFond('perso');if(!CTX.ground)toast('Plan prêt : chargez le contexte pour le voir au sol')}
   catch(e){loading(null);toast('Plan : '+e.message)}}
+/* flux WMS (QGIS Server, cantons, communes…) */
+function wmsUrl(base,p){const u=new URL(base.trim());for(const k of [...u.searchParams.keys()])if(/^(service|request|version|layers|styles|crs|srs|bbox|width|height|format|transparent)$/i.test(k))u.searchParams.delete(k);for(const [k,v] of Object.entries(p))u.searchParams.set(k,v);return u.toString()}
+async function wmsLire(url){if(!/^https:\/\//i.test(url))throw new Error('l’adresse doit commencer par https://');
+  let r;try{r=await fetch(wmsUrl(url,{SERVICE:'WMS',REQUEST:'GetCapabilities',VERSION:'1.3.0'}))}catch(e){throw new Error('lecture refusée : le serveur doit autoriser les autres sites (en-tête CORS)')}
+  if(!r.ok)throw new Error('le serveur répond '+r.status);const x=new DOMParser().parseFromString(await r.text(),'text/xml');
+  const out=[];for(const L of x.getElementsByTagName('Layer')){const nm=[...L.children].find(c=>c.localName==='Name');if(!nm)continue;const ti=[...L.children].find(c=>c.localName==='Title');
+    const crs=new Set();let e=L;while(e&&e.localName==='Layer'){for(const c of e.children)if(c.localName==='CRS'||c.localName==='SRS')crs.add(c.textContent.trim());e=e.parentElement}
+    out.push({couche:nm.textContent.trim(),titre:(ti&&ti.textContent.trim())||nm.textContent.trim(),crs:[...crs]})}
+  if(!out.length)throw new Error('aucune couche trouvée dans ce flux');return out}
+let wmsListe=[];
 let sitgRas=null;
 async function fondSitgSearch(q){if(!sitgRas){try{const d=await getJson('https://raster.sitg.ge.ch/arcgis/rest/services?f=json');sitgRas=(d.services||[]).filter(x=>x.type==='MapServer').map(x=>x.name)}catch(e){sitgRas=[]}}
   const w=q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/\s+/).filter(Boolean);return sitgRas.filter(n=>w.every(x=>n.toLowerCase().replace(/_/g,' ').includes(x))).slice(0,20)}
@@ -1598,9 +1613,10 @@ function renderPanel(){
     h+=`<div class="ctx" style="margin-top:12px"><div class="lab" style="margin-top:0">Terrain, bâtiments et fond de plan</div>${go.geo&&!go.cal?`<p class="hint">Maquette géoréférencée : le contexte se place à ses coordonnées (MN95).</p>`:`<div class="copy"><input class="field" id="addr" placeholder="Adresse, lieu, commune" value="${esc(E.placeLabel||'')}"><button class="chipb" id="addrgo">Chercher</button></div><div id="addrres"></div>`}
       <button class="full red" id="ctx3d">Charger le contexte 3D</button>${inGeneva(go)?'<p class="hint" style="margin:6px 0 0">À Genève, les arbres isolés du SITG sont ajoutés en 3D.</p>':''}
       <div class="two"><button class="full" id="ctxortho">Terrain et fond seuls</button><button class="full" id="ctxosm">Bâtiments OSM</button></div>
-      <div class="lab">Fond de plan au sol</div><div class="filters" style="flex-wrap:wrap;margin:2px 0 6px">${Object.entries(FONDS).filter(([k])=>k!=='perso'||CTX.perso).map(([k,f])=>`<button data-fond="${k}" class="${(E.fond||'ortho')===k?'on':''}">${esc(k==='perso'?CTX.perso.nom:f.t)}</button>`).join('')}${(E.fond||'').startsWith('sitg:')?`<button class="on" data-fond="${esc(E.fond)}">${esc(fondNom(E.fond))}</button>`:''}</div>
+      <div class="lab">Fond de plan au sol</div><div class="filters" style="flex-wrap:wrap;margin:2px 0 6px">${Object.entries(FONDS).filter(([k])=>k!=='perso'||CTX.perso).map(([k,f])=>`<button data-fond="${k}" class="${(E.fond||'ortho')===k?'on':''}">${esc(k==='perso'?CTX.perso.nom:f.t)}</button>`).join('')}${E.fond==='wms'&&E.wms?`<button class="on" data-fond="wms">${esc(E.wms.titre)}</button>`:''}${(E.fond||'').startsWith('sitg:')?`<button class="on" data-fond="${esc(E.fond)}">${esc(fondNom(E.fond))}</button>`:''}</div>
       <button class="full" id="planimp">Importer un plan géoréférencé (QGIS)</button><input type="file" id="planfile" accept=".tif,.tiff,.png,.jpg,.jpeg,.pgw,.jgw,.pngw,.jpgw,.wld,.tfw" multiple hidden>
       <p class="hint" style="margin:4px 0 0">GeoTIFF, ou PNG/JPEG avec son fichier de calage (.pgw, .jgw). Coordonnées MN95, MN03, WGS 84 ou Web Mercator. Vous pouvez aussi le glisser sur la vue.</p>
+      <div class="lab">Flux WMS (QGIS Server, canton, commune)</div><div class="copy"><input class="field" id="wmsurl" placeholder="https://…/ows?MAP=…" value="${esc((E.wms&&E.wms.url)||'')}"><button class="chipb" id="wmsgo">Lire</button></div><div id="wmsres">${E.wms&&E.fond==='wms'?`<p class="hint">Couche affichée : ${esc(E.wms.titre)}</p>`:''}</div>
       ${inGeneva(go)?`<div class="copy" style="margin-top:8px"><input class="field" id="fondq" placeholder="Fonds SITG : plan d’ensemble, orthophoto 1932…"><button class="chipb" id="fondgo">Chercher</button></div><div id="fondres"></div>`:''}
       ${CTX.objs.length?`<button class="full" id="plgo" style="margin-top:10px">Placer la maquette</button>`:''}${E.calage&&E.calage.E?`<p class="hint">Maquette calée : E ${Math.round(E.calage.E)} · N ${Math.round(E.calage.N)} · nord ${Math.round(E.north||0)}°${E.calage.z!=null?' · cote '+E.calage.z+' m':''} <button class="chipb" id="plraz">Retirer le calage</button></p>`:''}
       <div class="lab">Rayon du contexte · <b id="rl">${CTX.radius} m</b></div>${range('rad',CTX.radius,150,800,50)}
@@ -1704,6 +1720,9 @@ $('#pbody').addEventListener('click',e=>{
   if(t.id==='ctx3d')loadContext({terrain:true,ortho:true,sb:true});if(t.id==='ctxortho')loadContext({ortho:true});if(t.id==='ctxosm')loadContext({terrain:true,ortho:true,osm:true});
   if(t.dataset.fond){setFond(t.dataset.fond);return}
   if(t.dataset.fsitg){setFond('sitg:'+t.dataset.fsitg);return}
+  if(t.id==='wmsgo'){const u=$('#wmsurl').value.trim();if(!u)return;$('#wmsres').innerHTML='<p class="hint">Lecture du flux…</p>';
+    wmsLire(u).then(l=>{wmsListe=l;$('#wmsres').innerHTML=l.slice(0,40).map((c,i)=>`<button class="addr" data-wmsi="${i}">${esc(c.titre)}${c.crs.length&&!c.crs.includes('EPSG:2056')&&!c.crs.includes('EPSG:3857')?' <small>(projection non prise en charge)</small>':''}</button>`).join('')}).catch(er=>{$('#wmsres').innerHTML=`<p class="hint">${esc(er.message)}</p>`});return}
+  if(t.dataset.wmsi){const c=wmsListe[+t.dataset.wmsi];S.env.wms={url:$('#wmsurl').value.trim(),couche:c.couche,titre:c.titre,crs:c.crs.filter(x=>/2056|3857/.test(x))};if(P.on)api('/meta',{method:'PATCH',json:{env:S.env}}).catch(()=>{});setFond('wms');return}
   if(t.id==='planimp'){$('#planfile').click();return}
   if(t.id==='fondgo'){const q=$('#fondq').value.trim();if(q)fondSitgSearch(q).then(r=>{$('#fondres').innerHTML=r.length?r.map(n=>`<button class="addr" data-fsitg="${esc(n)}">${esc(n.replace(/_/g,' ').toLowerCase())}</button>`).join(''):'<p class="hint">Aucun fond trouvé.</p>'});return}
   if(t.id==='plgo'){plDebut();return}
@@ -1751,7 +1770,7 @@ $('#pbody').addEventListener('click',e=>{
   if(t.id==='pleave')leaveProject();
   if(t.dataset.copy){const v=t.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Lien copié')).catch(()=>{const i=t.previousElementSibling;i.select();toast('Sélectionnez le lien puis copiez-le')})}
 });
-$('#pbody').addEventListener('keydown',e=>{if(e.target.id==='addr'&&e.key==='Enter'){e.preventDefault();$('#addrgo').click()}if(e.target.id==='fondq'&&e.key==='Enter'){e.preventDefault();$('#fondgo').click()}if(e.target.id==='sitgq'&&e.key==='Enter'){e.preventDefault();$('#sitggo').click()}});
+$('#pbody').addEventListener('keydown',e=>{if(e.target.id==='addr'&&e.key==='Enter'){e.preventDefault();$('#addrgo').click()}if(e.target.id==='fondq'&&e.key==='Enter'){e.preventDefault();$('#fondgo').click()}if(e.target.id==='wmsurl'&&e.key==='Enter'){e.preventDefault();$('#wmsgo').click()}if(e.target.id==='sitgq'&&e.key==='Enter'){e.preventDefault();$('#sitggo').click()}});
 $('#pbody').addEventListener('change',e=>{const t=e.target;if(t.id==='planfile'){importPlan([...t.files]);t.value='';return}if(t.dataset.slon){const l=SL.find(x=>x.svc===t.dataset.slon);if(l){l.on=t.checked;l.grp.visible=t.checked;req()}}if(t.id==='nstat')setStatut(thread,t.value);if(t.id==='heat'){S.heat=t.checked;updHeat()}});
 $('#pbody').addEventListener('input',e=>{const t=e.target;if(t.id==='plrot'){plTourner((+t.value-(((CTX.T.n/RAD)%360+540)%360-180))*RAD);return}
   if(t.id==='cv'){S.cutV=+t.value;applyCut()}
