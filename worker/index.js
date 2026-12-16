@@ -121,13 +121,14 @@ export class Projet {
 
     if (action === '' && req.method === 'GET') {
       const anim = await this.estAnimateur(cle);
-      return json({ meta: this.publicMeta(), animateur: anim, notes: this.items('note'), chat: this.items('chat'), vues: this.items('vue'), presence: this.presence() });
+      return json({ meta: this.publicMeta(), animateur: anim, notes: this.items('note'), chat: this.items('chat'), vues: this.items('vue'), questions: this.items('question'), presence: this.presence() });
     }
     if (action === 'meta' && req.method === 'PATCH') {
       if (!(await this.estAnimateur(cle))) return err('Clé d’animateur requise', 403);
       const b = await req.json();
       if (b.titre != null) meta.titre = clip(b.titre, 120) || meta.titre;
       if (b.accueil != null) meta.accueil = clip(b.accueil, 600);
+      if (b.retour != null) meta.retour = clip(b.retour, 4000);
       if (b.env) meta.env = b.env;
       if (b.code !== undefined) { if (b.code) this.set('codeHash', await sha(clip(b.code, 60))); else this.sql.exec("DELETE FROM meta WHERE k='codeHash'"); }
       this.set('meta', meta); this.diffuser({ t: 'meta', meta: this.publicMeta() });
@@ -135,6 +136,9 @@ export class Projet {
     }
     if (action === 'rejoindre' && req.method === 'POST') {
       const b = await req.json().catch(() => ({}));
+      if (b.site) return err('Refusé', 400); // champ piège invisible : rempli seulement par des robots
+      const ip = req.headers.get('cf-connecting-ip') || 'local';
+      if (!this.limite('join:' + ip, 15, 3600e3)) return err('Trop d’inscriptions depuis cette connexion, réessayez plus tard', 429);
       const nom = clip(b.nom, 60).trim();
       if (!nom) return err('Indiquez votre nom');
       const anim = await this.estAnimateur(cle);
@@ -163,8 +167,20 @@ export class Projet {
     return err('Action inconnue', 404);
   }
 
+  // Limite de débit en mémoire : n actions au plus par fenêtre (ms) pour une clé.
+  limite(k, n, ms) { this.rl = this.rl || new Map(); const t = Date.now(), a = (this.rl.get(k) || []).filter(x => t - x < ms); if (a.length >= n) { this.rl.set(k, a); return false; } a.push(t); this.rl.set(k, a); return true; }
+
   // Une contribution : l'auteur et l'heure sont fixés ici, jamais par le navigateur.
   async agir(m, a, anim) {
+    const estAnim = m.role === 'animateur' || anim;
+    if (!estAnim && a.t !== 'vote') {
+      if (!this.limite('a:' + m.uid, 10, 30e3)) return { erreur: 'Doucement : trop de contributions d’un coup, attendez quelques secondes' };
+      if ((a.t === 'note' || a.t === 'chat') && !this.limite('n:' + m.uid, 6, 60e3)) return { erreur: 'Trop de messages en une minute' };
+      const txt = String(a.text || '').trim().toLowerCase();
+      if (txt) { this.der = this.der || new Map(); const d = this.der.get(m.uid); if (d && d.t === txt && Date.now() - d.ts < 600e3) return { erreur: 'Message identique déjà envoyé' }; this.der.set(m.uid, { t: txt, ts: Date.now() }); }
+      if (/(https?:\/\/[^\s]+.*){3,}/i.test(String(a.text || ''))) return { erreur: 'Trop de liens dans le message' };
+    }
+    if (a.t === 'vote' && !this.limite('v:' + m.uid, 40, 60e3)) return { erreur: 'Trop de votes en une minute' };
     const now = Date.now(), auteur = { uid: m.uid, who: m.nom, role: m.role };
     const peut = (it) => it && (it.uid === m.uid || m.role === 'animateur' || anim);
     const charger = (id) => { const r = this.sql.exec('SELECT data FROM items WHERE id=?', id).toArray(); return r[0] ? JSON.parse(r[0].data) : null; };
@@ -173,7 +189,8 @@ export class Projet {
     switch (a.t) {
       case 'note': {
         const p = Array.isArray(a.p) && a.p.length === 3 ? a.p.map(Number) : null; if (!p || !String(a.text || '').trim()) return { erreur: 'Annotation vide' };
-        const it = { id: 'n' + rnd(10), p, text: clip(a.text, 2000), statut: 'ouverte', rep: [], ts: now, ...auteur };
+        const CATS = ['idee', 'inquietude', 'question', 'remarque'], AV = ['pour', 'neutre', 'contre'];
+        const it = { id: 'n' + rnd(10), p, text: clip(a.text, 2000), cat: CATS.includes(a.cat) ? a.cat : 'remarque', avis: AV.includes(a.avis) ? a.avis : null, statut: 'ouverte', rep: [], votes: {}, ts: now, ...auteur };
         ecrire(it, 'note'); out = { t: 'note', item: it }; break;
       }
       case 'reponse': {
@@ -184,8 +201,42 @@ export class Projet {
       }
       case 'statut': {
         const it = charger(a.id); if (!it) return { erreur: 'Annotation introuvable' };
-        if (!(m.role === 'animateur' || anim || it.uid === m.uid)) return { erreur: 'Seul l’auteur ou l’animateur peut changer le statut' };
-        it.statut = a.statut === 'resolue' ? 'resolue' : 'ouverte'; ecrire(it, 'note'); out = { t: 'note', item: it }; break;
+        const ST = ['ouverte', 'etude', 'retenue', 'nonretenue', 'resolue'];
+        if (!estAnim) return { erreur: 'Seul l’animateur peut changer le statut' };
+        it.statut = ST.includes(a.statut) ? a.statut : 'ouverte'; ecrire(it, 'note'); out = { t: 'note', item: it }; break;
+      }
+      case 'vote': {
+        const it = charger(a.id); if (!it) return { erreur: 'Annotation introuvable' };
+        it.votes = it.votes || {}; const v = a.v === 1 || a.v === -1 ? a.v : 0;
+        if (v) it.votes[m.uid] = v; else delete it.votes[m.uid];
+        ecrire(it, 'note'); out = { t: 'note', item: it }; break;
+      }
+      case 'majvue': {
+        const it = charger(a.id); if (!it) return { erreur: 'Vue introuvable' };
+        if (!peut(it)) return { erreur: 'Seul l’auteur ou l’animateur peut modifier cette vue' };
+        if (a.name != null) it.name = clip(a.name, 80) || it.name;
+        if (a.texte != null) it.texte = clip(a.texte, 1200);
+        if (a.ordre != null && isFinite(a.ordre)) it.ordre = +a.ordre;
+        ecrire(it, 'vue'); out = { t: 'vue', item: it }; break;
+      }
+      case 'question': {
+        if (!estAnim) return { erreur: 'Seul l’animateur peut poser une question' };
+        if (!String(a.text || '').trim()) return { erreur: 'Question vide' };
+        const type = ['choix', 'note', 'texte'].includes(a.type) ? a.type : 'choix';
+        const options = type === 'choix' ? (Array.isArray(a.options) ? a.options : []).map(o => clip(o, 80).trim()).filter(Boolean).slice(0, 8) : [];
+        if (type === 'choix' && options.length < 2) return { erreur: 'Donnez au moins deux choix' };
+        const v = a.vue && JSON.stringify(a.vue).length < 20000 ? a.vue : null;
+        const it = { id: 'q' + rnd(10), text: clip(a.text, 400), type, options, vue: v, rep: {}, ts: now, ...auteur };
+        ecrire(it, 'question'); out = { t: 'question', item: it }; break;
+      }
+      case 'repondre': {
+        const it = charger(a.id); if (!it || !it.id.startsWith('q')) return { erreur: 'Question introuvable' };
+        let val = a.val;
+        if (it.type === 'choix') { val = +val; if (!(val >= 0 && val < it.options.length)) return { erreur: 'Choix inconnu' }; }
+        else if (it.type === 'note') { val = Math.round(+val); if (!(val >= 1 && val <= 5)) return { erreur: 'Note de 1 à 5' }; }
+        else { val = clip(val, 1000).trim(); if (!val) return { erreur: 'Réponse vide' }; }
+        it.rep = it.rep || {}; it.rep[m.uid] = { val, who: m.nom, ts: now };
+        ecrire(it, 'question'); out = { t: 'question', item: it }; break;
       }
       case 'chat': {
         if (!String(a.text || '').trim()) return { erreur: 'Message vide' };

@@ -24,6 +24,17 @@ Settings > Pages > Deploy from branch > main / root.
 - Stockage des maquettes sur Cloudflare R2
 - Conversion IFC en Fragments (That Open) pour les gros modèles
 
+## Fonctions de concertation
+
+- Mode exploration à l'arrivée ; interrupteur « Concertation » pour afficher les avis et le fil en direct
+- Avis épinglés sur la maquette (idée, inquiétude, question, remarque), pour / neutre / contre, pouces haut et bas
+- Fil façon réseau social (récents, populaires, par catégorie), discussion par avis, statuts fixés par l'animateur
+- Questions de l'animateur (choix multiples, note, texte), synthèse (chiffres, catégories, plus soutenus), carte de chaleur, export CSV, « Ce que nous retenons »
+- Présentation plein écran (diapositives 3D avec texte) et visite animée ; études d'ombres animées (journée, année)
+- Mesures, export PDF A3 à l'échelle en vue parallèle
+- Contexte réel : orthophoto swisstopo et bâtiments OpenStreetMap, placés par les coordonnées MN95 du fichier ou par une adresse
+- Anti-spam côté serveur : limites de débit, messages répétés refusés, champ piège à l'inscription
+
 ## Partage (serveur Cloudflare)
 
 Le dossier `worker/` contient le serveur de partage : un Worker Cloudflare qui sert le site et l'API `/api`,
