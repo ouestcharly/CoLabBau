@@ -269,6 +269,10 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 #walkpad .f{grid-column:2}#walkpad .l{grid-row:2;grid-column:1}#walkpad .b{grid-row:2;grid-column:2}#walkpad .r{grid-row:2;grid-column:3}
 @media(max-width:600px){#drawbar,#walkpad{bottom:84px}#drawbar{max-width:calc(100vw - 16px);overflow-x:auto}#drawbar button span{display:none}}
 
+#plbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));display:none;align-items:center;gap:4px;padding:5px 5px 5px 14px;border-radius:var(--r-carte);box-shadow:var(--sh-p);z-index:6;font-size:13px;font-weight:500;white-space:nowrap}
+body.placing:not(.panel-on) #plbar{display:flex}
+@media(max-width:600px){#plbar>span{display:none}#plbar{padding:5px}}
+#plbar button{height:36px;padding:0 12px;border-radius:var(--r-bouton);font-weight:500}#plbar .save{background:var(--grad);color:#fff}
 #measbar{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;display:none;gap:4px;padding:5px;border-radius:var(--r-carte);box-shadow:var(--sh-p)}
 #measbar.on{display:flex}#measbar button{min-height:42px;padding:0 14px;border-radius:var(--r-bouton);font-size:13px;font-weight:600}
 #measbar .save{background:var(--grad);color:#fff}
@@ -372,6 +376,7 @@ body.presenting header,body.presenting #bar,body.presenting #panel,body.presenti
   <button id="dclear"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Effacer</span></button>
   <button id="dsave" class="save"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Enregistrer</span></button>
 </div>
+<div id="plbar" class="glass"><span>Placement en cours</span><button id="plbre">Réglages</button><button id="plbno">Annuler</button><button id="plbok" class="save">Valider</button></div>
 <div id="measbar" class="glass"><button id="mclear">Effacer les mesures</button><button id="mdone" class="save">Terminer</button></div>
 <div id="pres"><div id="pcap" class="glass"><small id="pcnt"></small><h2 id="ptt"></h2><p id="ptx"></p></div>
 <div id="pctl" class="glass"><button id="pprev" aria-label="Précédente">‹</button><button id="pplay" aria-label="Lecture"></button><button id="pnext" aria-label="Suivante">›</button><span id="pdots"></span><button id="pexit" aria-label="Quitter">×</button></div></div>
@@ -724,7 +729,7 @@ async function importFiles(files,fromServer){
       }
       models.push({name:file.name,type:ext.toUpperCase(),n:parts.length});
       $('#proj').textContent=models.map(m=>m.name).join(' + ');
-      applyStyle();applyVis();applyCut();placeSun();fly(new THREE.Vector3(1,.8,1.1),false);
+      applyCtxT();applyStyle();applyVis();applyCut();placeSun();fly(new THREE.Vector3(1,.8,1.1),false);
       if(!/recentré/.test($('#toast').textContent)||!$('#toast').classList.contains('on'))toast(file.name+' chargé');
     }catch(e){console.error(e);toast('Import impossible : '+(e.message||e))}
   }
@@ -891,10 +896,17 @@ function wgsToLv95(lat,lon){const p=(lat*3600-169028.66)/1e4,l=(lon*3600-26782.5
   return[2600072.37+211455.93*l-10938.51*l*p-.36*l*p*p-44.54*l*l*l,1200147.07+308807.95*p+3745.25*l*l+76.63*p*p-194.56*l*l*p+119.79*p*p*p]}
 function lv95ToWgs(E,N){const y=(E-2600000)/1e6,x=(N-1200000)/1e6;
   const lo=2.6779094+4.728982*y+.791484*y*x+.1306*y*x*x-.0436*y*y*y,la=16.9023892+3.238272*x-.270978*y*y-.002528*x*x-.0447*y*y*x-.014*x*x*x;return[la*100/36,lo*100/36]}
-function geoOrigin(){if(offset){let E=offset[0],N=-offset[2];if(E>480000&&E<850000&&N>60000&&N<310000){E+=2e6;N+=1e6}
+/* placement : le contexte (terrain, bâtiments, fonds, SITG) est posé sous la maquette avec une rotation (nord) et un décalage.
+   monde = R(n)·p + t, p étant en coordonnées du contexte (x = est, z = sud). */
+function ctxMeshes(){const a=[];for(const o of CTX.objs)for(const m of [o.front,o.back,o.sb,o.sf,o.edges])if(m)a.push(m);for(const l of SL)a.push(l.grp);if(CTX.persoMesh)a.push(CTX.persoMesh);return a}
+function applyCtxT(){const T=CTX.T;for(const m of ctxMeshes()){m.rotation.set(0,T.n,0);m.position.set(T.tx,T.ty,T.tz);m.updateMatrixWorld(true)}req()}
+const toCtx=(x,z)=>{const T=CTX.T,dx=x-T.tx,dz=z-T.tz,c=Math.cos(T.n),s=Math.sin(T.n);return[dx*c-dz*s,dx*s+dz*c]};
+const fromCtx=(x,z)=>{const T=CTX.T,c=Math.cos(T.n),s=Math.sin(T.n);return[x*c+z*s+T.tx,-x*s+z*c+T.tz]};
+function geoOrigin(){const K=S.env.calage;if(K&&K.E)return{E0:K.E,N0:K.N,geo:true,dE:0,cal:true};
+  if(offset){let E=offset[0],N=-offset[2];if(E>480000&&E<850000&&N>60000&&N<310000){E+=2e6;N+=1e6}
     if(E>2.4e6&&E<2.9e6&&N>1.0e6&&N<1.35e6)return{E0:E,N0:N,geo:true,dE:E-offset[0]}}
   const [E,N]=wgsToLv95(S.env.lat,S.env.lon);return{E0:E,N0:N,geo:false,dE:0}}
-const CTX={radius:350,busy:false,objs:[],ortho:null,hRef:null,demHit:null};
+const CTX={radius:350,busy:false,objs:[],ortho:null,hRef:null,demHit:null,T:{n:0,tx:0,ty:0,tz:0}};
 function groundY(){let y=null;for(const o of objs)if(/^(terrain|sol|site)$/i.test(o.cat))y=Math.max(y??-1e9,o.geo.boundingBox.max.y);return(y??bounds(false).min.y)+.03}
 function hideDemoGround(on){if(!demo)return;on?S.hidden.lvl.add('Contexte'):S.hidden.lvl.delete('Contexte');applyVis()}
 function clearCtx(){CTX.trees=[];cats.delete('Arbres (SITG)');for(const o of CTX.objs){const i=objs.indexOf(o);if(i>=0){root.remove(o.front,o.back,o.sb,o.sf);if(o.edges)root.remove(o.edges);o.geo.dispose();objs.splice(i,1)}}CTX.objs=[];cats.delete('Terrain (swisstopo)');cats.delete('Bâtiments (swisstopo)');cats.delete('Bâtiments (OSM)')}
@@ -913,6 +925,84 @@ async function loadOrtho(o){const R=CTX.radius,res=.5,ts=256*res,X0=2420000,Y0=1
   if(!ok)throw new Error('orthophoto indisponible (hors de Suisse ?)');
   const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;
   return{tex,eW:X0+c0*ts,nN:Y0-r0*ts,Wm:nc*ts,Hm:nr*ts}}
+/* ---------- placer la maquette dans son contexte ---------- */
+const PL={on:false,mode:'move',pts:[],mk:[],sauve:null,drag:null};
+function plDebut(){if(!CTX.objs.length){toast('Chargez d’abord le contexte');return}PL.on=true;PL.mode='move';PL.pts=[];PL.sauve={...CTX.T,north:S.env.north};document.body.classList.add('placing');renderPanel();toast('Faites glisser le plan sous la maquette')}
+function plFin(ok){PL.on=false;PL.drag=null;plMarques();document.body.classList.remove('placing');controls.enabled=true;
+  if(!ok){Object.assign(CTX.T,PL.sauve);S.env.north=PL.sauve.north;applyCtxT();placeSun();compass();renderPanel();return}
+  const p=toCtx(0,0),o=CTX.o,K=S.env.calage||{};const E=o.E0+p[0],N=o.N0-p[1],z=CTX.T.ty?CTX.hRef-CTX.T.ty:(K.z!=null&&K.E?K.z+(0):null);
+  S.env.calage={E:+E.toFixed(2),N:+N.toFixed(2),z:z==null?null:+z.toFixed(2)};S.env.north=((CTX.T.n/RAD)%360+360)%360;
+  const [la,lo]=lv95ToWgs(E,N);S.env.lat=la;S.env.lon=lo;S.env.place='custom';if(!S.env.placeLabel)S.env.placeLabel='Lieu calé';
+  if(P.on)api('/meta',{method:'PATCH',json:{env:S.env}}).catch(()=>{});
+  toast('Placement enregistré : E '+Math.round(E)+' · N '+Math.round(N));loadContext(CTX.last||{terrain:true,ortho:true,sb:true})}
+function plTourner(da,cx=0,cz=0){const T=CTX.T,c=Math.cos(da),s2=Math.sin(da),x=T.tx-cx,z=T.tz-cz;T.tx=x*c+z*s2+cx;T.tz=-x*s2+z*c+cz;T.n+=da;S.env.north=((T.n/RAD)%360+360)%360;applyCtxT();placeSun();compass();const l=$('#pll');if(l)l.textContent=Math.round(S.env.north)+'°';const r=$('#plrot');if(r)r.value=S.env.north>180?S.env.north-360:S.env.north}
+function plSol(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/VH())*2+1);ray.setFromCamera(ndc,cam);const p=new THREE.Vector3();return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-(groundY())),p)?p:null}
+function plVise(e,ctx){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/VH())*2+1);ray.setFromCamera(ndc,cam);const L=objs.filter(o=>o.front.visible&&(ctx?CTX.objs.includes(o):!CTX.objs.includes(o))).map(o=>o.front);const h=ray.intersectObjects(L,false)[0];return h?h.point:null}
+function plMarques(){for(const m of PL.mk)gscene.remove(m);PL.mk=[];if(!PL.on)return;PL.pts.forEach((p,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:i%2?'#ff6b4a':'#5b5bf6',depthTest:false}));m.position.copy(p);m.scale.setScalar(Math.max(.6,cam.position.distanceTo(p)*.012));m.renderOrder=9;gscene.add(m);PL.mk.push(m)});req()}
+const PLTXT=['Touchez un point de la maquette (angle de bâtiment…)','Touchez le même point sur le plan','Touchez un second point de la maquette, loin du premier','Touchez ce second point sur le plan'];
+function plPoint(e){const st=PL.pts.length,p=plVise(e,st%2===1);if(!p){toast(st%2?'Touchez le terrain ou un bâtiment du contexte':'Touchez la maquette');return}
+  p.y=Math.max(p.y,groundY());PL.pts.push(p);
+  if(st===1){const a=PL.pts[0];CTX.T.tx+=a.x-p.x;CTX.T.tz+=a.z-p.z;applyCtxT();PL.pts[1]=a.clone()}
+  if(st===3){const a=PL.pts[0],b=PL.pts[2],da=Math.atan2(b.x-a.x,b.z-a.z)-Math.atan2(p.x-a.x,p.z-a.z);plTourner(da,a.x,a.z);PL.pts[3]=b.clone();setTimeout(()=>{PL.pts=[];plMarques();renderPanel();toast('Maquette calée sur les deux points')},700)}
+  plMarques();renderPanel()}
+$('#plbre').onclick=()=>openPanel('ctx');$('#plbno').onclick=()=>plFin(false);$('#plbok').onclick=()=>plFin(true);
+addEventListener('pointerdown',e=>{if(!PL.on||e.target!==renderer.domElement||e.button>0)return;e.stopPropagation();controls.enabled=false;PL.drag={x:e.clientX,y:e.clientY,p:plSol(e),moved:false};renderer.domElement.setPointerCapture?.(e.pointerId)},true);
+addEventListener('pointermove',e=>{if(!PL.on||!PL.drag)return;e.stopPropagation();const d=PL.drag;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>4)d.moved=true;if(!d.moved||PL.mode==='pts')return;const p=plSol(e);if(!p||!d.p)return;
+  if(PL.mode==='move'){CTX.T.tx+=p.x-d.p.x;CTX.T.tz+=p.z-d.p.z;applyCtxT()}else plTourner(Math.atan2(p.x,p.z)-Math.atan2(d.p.x,d.p.z));d.p=p},true);
+addEventListener('pointerup',e=>{if(!PL.on||!PL.drag)return;e.stopPropagation();const d=PL.drag;PL.drag=null;controls.enabled=true;if(!d.moved&&PL.mode==='pts')plPoint(e)},true);
+addEventListener('click',e=>{if(PL.on&&e.target===renderer.domElement)e.stopPropagation()},true);
+/* ---------- fonds de plan posés sur le terrain ---------- */
+const FONDS={ortho:{t:'Orthophoto',l:'ch.swisstopo.swissimage',f:'jpeg',z:26},cadastre:{t:'Plan cadastral',l:'ch.kantone.cadastralwebmap-farbe',f:'png',z:27},
+  cn:{t:'Carte nationale',l:'ch.swisstopo.pixelkarte-farbe',f:'jpeg',z:26},cngris:{t:'Carte nationale grise',l:'ch.swisstopo.pixelkarte-grau',f:'jpeg',z:26},
+  siegfried:{t:'Carte Siegfried',l:'ch.swisstopo.hiks-siegfried',f:'png',z:25},dufour:{t:'Carte Dufour',l:'ch.swisstopo.hiks-dufour',f:'png',z:24},
+  perso:{t:'Mon plan'}};
+const WRES={20:10,21:5,22:2.5,23:2,24:1.5,25:1,26:.5,27:.25,28:.1};let _lcfg=null;
+async function wmtsTemps(l){try{if(!_lcfg)_lcfg=await (await fetch('https://api3.geo.admin.ch/rest/services/api/MapServer/layersConfig?lang=fr')).json();const c=_lcfg[l];return (c&&c.timestamps)||[]}catch(e){return[]}}
+const fondNom=k=>k&&k.startsWith('sitg:')?k.slice(5).replace(/_/g,' ').toLowerCase():(FONDS[k]||FONDS.ortho).t;
+async function loadFond(o){const R=CTX.radius,k=S.env.fond||'ortho',px=Math.min(4096,Math.ceil(2*R/.25)),cv=document.createElement('canvas');cv.width=cv.height=px;const cx=cv.getContext('2d');
+  cx.fillStyle='#f3f2ee';cx.fillRect(0,0,px,px);const sc=px/(2*R),W=o.E0-R,N=o.N0+R;
+  const img=u=>new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=u});
+  if(k==='perso'){const P0=CTX.perso;if(!P0)throw new Error('importez d’abord un plan géoréférencé');cx.drawImage(P0.cv,(P0.W-W)*sc,(N-P0.N)*sc,(P0.E-P0.W)*sc,(P0.N-P0.S)*sc)}
+  else if(k.startsWith('sitg:')){loading('Fond SITG…');const im=await img(`https://raster.sitg.ge.ch/arcgis/rest/services/${k.slice(5)}/MapServer/export?bbox=${o.E0-R},${o.N0-R},${o.E0+R},${o.N0+R}&bboxSR=2056&imageSR=2056&size=2048,2048&format=jpg&transparent=false&f=image`);
+    if(!im)throw new Error('fond SITG indisponible');cx.drawImage(im,0,0,px,px)}
+  else{const F=FONDS[k]||FONDS.ortho,X0=2420000,Y0=1350000;let ok=0;const temps=['current'];
+    for(let essai=0;essai<4&&!ok;essai++){if(essai===1)temps.push(...(await wmtsTemps(F.l)).filter(x=>x!=='current').slice(0,1));
+      const tm=temps[Math.min(essai,temps.length-1)],z=Math.max(20,F.z-(essai>1?essai-1:0)),res=WRES[z],ts=256*res;
+      const c0=Math.floor((W-X0)/ts),c1=Math.floor((o.E0+R-X0)/ts),r0=Math.floor((Y0-N)/ts),r1=Math.floor((Y0-(o.N0-R))/ts);let n=0;const tot=(c1-c0+1)*(r1-r0+1);
+      await Promise.all([...Array(tot)].map(async(_,i)=>{const col=c0+i%(c1-c0+1),row=r0+Math.floor(i/(c1-c0+1));
+        const im=await img(`https://wmts.geo.admin.ch/1.0.0/${F.l}/default/${tm}/2056/${z}/${col}/${row}.${F.f}`);loading(F.t+'… '+(++n)+' / '+tot);
+        if(im){ok++;cx.drawImage(im,(X0+col*ts-W)*sc,(N-(Y0-row*ts))*sc,ts*sc+.5,ts*sc+.5)}}))}
+    if(!ok)throw new Error(F.t+' indisponible ici')}
+  const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;return{tex}}
+async function setFond(k){S.env.fond=k;if(!CTX.ground||!CTX.o){renderPanel();return}
+  try{const f=await loadFond(CTX.o),g=CTX.ground;if(g.mat0&&g.mat0.map)g.mat0.map.dispose();if(!g.mat0)g.mat0=new THREE.MeshLambertMaterial({map:f.tex});else{g.mat0.map=f.tex;g.mat0.needsUpdate=true}
+    if(!ST().tex)S.style='blancortho';applyStyle();toast('Fond : '+fondNom(k))}catch(e){toast(e.message)}loading(null);renderPanel();req()}
+/* plan géoréférencé importé (QGIS : GeoTIFF, ou PNG/JPEG + fichier de calage .pgw/.jgw/.wld) */
+function versMN95(x,y){if(y>1e6&&y<1.4e6)return[x,y];if(y>5e4&&y<4e5)return[x+2e6,y+1e6];
+  if(Math.abs(x)<=180&&Math.abs(y)<=90)return wgsToLv95(y,x);const lon=x/6378137/RAD,lat=(2*Math.atan(Math.exp(y/6378137))-Math.PI/2)/RAD;return wgsToLv95(lat,lon)}
+async function importPlan(files){const img=files.find(f=>/\.(tiff?|png|jpe?g)$/i.test(f.name));if(!img){toast('Choisissez une image (GeoTIFF, PNG ou JPEG)');return}
+  loading('Plan géoréférencé…');
+  try{let cv,b;
+    if(/\.tiff?$/i.test(img.name)){const GT=await import('https://cdn.jsdelivr.net/npm/geotiff@2.1.3/+esm');const t=await GT.fromArrayBuffer(await img.arrayBuffer()),im=await t.getImage();
+      const bb=im.getBoundingBox();if(!bb||!isFinite(bb[0]))throw new Error('ce TIFF n’a pas de coordonnées');
+      const w0=im.getWidth(),h0=im.getHeight(),k=Math.min(1,4096/Math.max(w0,h0)),w=Math.max(1,Math.round(w0*k)),h=Math.max(1,Math.round(h0*k));
+      const rs=await im.readRasters({width:w,height:h,interleave:false}),nb=rs.length;cv=document.createElement('canvas');cv.width=w;cv.height=h;const id=cv.getContext('2d').createImageData(w,h),d=id.data;
+      let mx=255;if(!(rs[0] instanceof Uint8Array)){mx=0;for(let i=0;i<rs[0].length;i+=97)mx=Math.max(mx,rs[0][i]);mx=mx||1}
+      for(let i=0;i<w*h;i++){const r=rs[0][i]*255/mx,g=(nb>=3?rs[1][i]:rs[0][i])*255/mx,bl=(nb>=3?rs[2][i]:rs[0][i])*255/mx;d[i*4]=r;d[i*4+1]=g;d[i*4+2]=bl;d[i*4+3]=nb===4?rs[3][i]*255/mx:255}
+      cv.getContext('2d').putImageData(id,0,0);b=bb}
+    else{const wf=files.find(f=>/\.(pgw|jgw|pngw|jpgw|wld|tfw)$/i.test(f.name));if(!wf)throw new Error('ajoutez le fichier de calage (.pgw, .jgw ou .wld) avec l’image');
+      const v=(await wf.text()).trim().split(/\s+/).map(Number),bm=await createImageBitmap(img);cv=document.createElement('canvas');const k=Math.min(1,4096/Math.max(bm.width,bm.height));
+      cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
+      const x0=v[4]-v[0]/2,y0=v[5]-v[3]/2;b=[x0,y0+v[3]*bm.height,x0+v[0]*bm.width,y0]}
+    const [W,Sx]=versMN95(b[0],b[1]),[E,Nx]=versMN95(b[2],b[3]);
+    CTX.perso={cv,W:Math.min(W,E),E:Math.max(W,E),S:Math.min(Sx,Nx),N:Math.max(Sx,Nx),nom:img.name};
+    const o=geoOrigin(),cxE=(CTX.perso.W+CTX.perso.E)/2,cxN=(CTX.perso.S+CTX.perso.N)/2;
+    if(Math.hypot(cxE-o.E0,cxN-o.N0)>CTX.radius*1.5)toast('Le plan est à '+(Math.hypot(cxE-o.E0,cxN-o.N0)/1000).toFixed(1)+' km du projet : vérifiez le lieu');
+    loading(null);await setFond('perso');if(!CTX.ground)toast('Plan prêt : chargez le contexte pour le voir au sol')}
+  catch(e){loading(null);toast('Plan : '+e.message)}}
+let sitgRas=null;
+async function fondSitgSearch(q){if(!sitgRas){try{const d=await getJson('https://raster.sitg.ge.ch/arcgis/rest/services?f=json');sitgRas=(d.services||[]).filter(x=>x.type==='MapServer').map(x=>x.name)}catch(e){sitgRas=[]}}
+  const w=q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/\s+/).filter(Boolean);return sitgRas.filter(n=>w.every(x=>n.toLowerCase().replace(/_/g,' ').includes(x))).slice(0,20)}
 /* relief : tuiles Mapterhorn (terrarium, swissALTI3D en Suisse) */
 async function demSampler(o){const z=16,R=CTX.radius+40,pts=[lv95ToWgs(o.E0-R,o.N0-R),lv95ToWgs(o.E0+R,o.N0+R)];
   const tx=lon=>(lon+180)/360*2**z,ty=lat=>{const l=lat*RAD;return(1-Math.log(Math.tan(l)+1/Math.cos(l))/Math.PI)/2*2**z};
@@ -927,14 +1017,14 @@ async function demSampler(o){const z=16,R=CTX.radius+40,pts=[lv95ToWgs(o.E0-R,o.
   return(E,N)=>{const [la,lo]=lv95ToWgs(E,N),[fx,fy]=px(la,lo),i=Math.floor(fx),j=Math.floor(fy),u=fx-i,v=fy-j;
     return at(i,j)*(1-u)*(1-v)+at(i+1,j)*u*(1-v)+at(i,j+1)*(1-u)*v+at(i+1,j+1)*u*v}}
 /* hauteur de référence : altitude réelle si le fichier est géoréférencé en altitude, sinon le terrain au centre se cale sur le sol de la maquette */
-function refHeight(o,h0){if(o.geo&&offset&&offset[1]>150&&offset[1]<4800)return offset[1];return h0-(groundY()-.03)}
-function buildGround(o,dem,ortho){const R=CTX.radius,n=dem?140:2,g=new THREE.BufferGeometry(),pos=[],uv=[],idx=[];
+function refHeight(o,h0){const K=S.env.calage;if(o.cal&&K&&K.z!=null)return K.z;if(o.geo&&offset&&offset[1]>150&&offset[1]<4800)return offset[1];return h0-(groundY()-.03)}
+function buildGround(o,dem,ortho){const R=CTX.radius,n=(dem||objs.some(x=>!CTX.objs.includes(x)&&x.lvl!=='Contexte'&&GROUNDRE.test(x.cat)))?140:2,g=new THREE.BufferGeometry(),pos=[],uv=[],idx=[];
   for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=-R+2*R*i/n,z=-R+2*R*j/n,E=o.E0+x,N=o.N0-z,h=dem?dem(E,N)-CTX.hRef:groundY()-.03;
-    pos.push(x,h,z);uv.push(ortho?(E-ortho.eW)/ortho.Wm:0,ortho?(N-(ortho.nN-ortho.Hm))/ortho.Hm:0)}
+    pos.push(x,h,z);uv.push((x+R)/(2*R),(R-z)/(2*R))}
   // « placette » : le terrain de la maquette importée remplace le terrain swisstopo sous son emprise
   const mask=new Uint8Array(n*n),cs=2*R/n,mt=objs.filter(x=>!CTX.objs.includes(x)&&x.lvl!=='Contexte'&&GROUNDRE.test(x.cat));let holes=0;
   for(const x of mt){const p=x.geo.attributes.position.array,ix=x.geo.index?x.geo.index.array:null,nt=ix?ix.length/3:p.length/9;
-    for(let t=0;t<nt;t++){const v=k=>{const q=(ix?ix[t*3+k]:t*3+k)*3;return[p[q],p[q+2]]},A=v(0),B=v(1),C=v(2);
+    for(let t=0;t<nt;t++){const v=k=>{const q=(ix?ix[t*3+k]:t*3+k)*3;return toCtx(p[q],p[q+2])},A=v(0),B=v(1),C=v(2);
       const den=(B[1]-C[1])*(A[0]-C[0])+(C[0]-B[0])*(A[1]-C[1]);if(Math.abs(den)<1e-9)continue;
       const i0=Math.max(0,Math.floor((Math.min(A[0],B[0],C[0])+R)/cs)),i1=Math.min(n-1,Math.floor((Math.max(A[0],B[0],C[0])+R)/cs)),j0=Math.max(0,Math.floor((Math.min(A[1],B[1],C[1])+R)/cs)),j1=Math.min(n-1,Math.floor((Math.max(A[1],B[1],C[1])+R)/cs));
       for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){if(mask[j*n+i])continue;const X=-R+(i+.5)*cs,Z=-R+(j+.5)*cs,l1=((B[1]-C[1])*(X-C[0])+(C[0]-B[0])*(Z-C[1]))/den,l2=((C[1]-A[1])*(X-C[0])+(A[0]-C[0])*(Z-C[1]))/den;
@@ -943,7 +1033,7 @@ function buildGround(o,dem,ortho){const R=CTX.radius,n=dem?140:2,g=new THREE.Buf
   if(holes)CTX.patch=holes;CTX.mask=holes?{mask,n,R,cs}:null;
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const mat=ortho?new THREE.MeshLambertMaterial({map:ortho.tex}):null;
-  const t=ctxObj(g,'Terrain (swisstopo)','#d9d8cf',{noEdges:true,noCap:true,mat});t.front.castShadow=false;
+  const t=ctxObj(g,'Terrain (swisstopo)','#d9d8cf',{noEdges:true,noCap:true,mat});CTX.o=o;t.front.castShadow=false;
   // socle : une épaisseur sous le terrain, comme une maquette posée sur la table
   let mn=Infinity;for(let k=1;k<pos.length;k+=3)mn=Math.min(mn,pos[k]);const base=mn-Math.max(4,R*.025),sk=[],V=(i,j)=>{const k=(j*(n+1)+i)*3;return[pos[k],pos[k+1],pos[k+2]]};
   const edge=[];for(let i=0;i<n;i++)edge.push([V(i,0),V(i+1,0)]);for(let j=0;j<n;j++)edge.push([V(n,j),V(n,j+1)]);for(let i=n;i>0;i--)edge.push([V(i,n),V(i-1,n)]);for(let j=n;j>0;j--)edge.push([V(0,j),V(0,j-1)]);
@@ -1034,7 +1124,7 @@ function empreinteProjet(){const ps=objs.filter(x=>role(x)==='p'&&!CTX.objs.incl
       mk(ax,az);mk(bx,bz);mk(cx,cz);const d=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);if(Math.abs(d)<1e-6)continue;
       const i0=Math.max(0,Math.floor((Math.min(ax,bx,cx)-x0)/c)),i1=Math.min(nx-1,Math.floor((Math.max(ax,bx,cx)-x0)/c)),j0=Math.max(0,Math.floor((Math.min(az,bz,cz)-z0)/c)),j1=Math.min(nz-1,Math.floor((Math.max(az,bz,cz)-z0)/c));
       for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const px=x0+(i+.5)*c,pz=z0+(j+.5)*c,l1=((bz-cz)*(px-cx)+(cx-bx)*(pz-cz))/d,l2=((cz-az)*(px-cx)+(ax-cx)*(pz-cz))/d;if(l1>=0&&l2>=0&&l1+l2<=1)g[j*nx+i]=1}}}
-  return (x,z)=>{const i=Math.floor((x-x0)/c),j=Math.floor((z-z0)/c);return i>=0&&j>=0&&i<nx&&j<nz&&g[j*nx+i]===1}}
+  return (x0c,z0c)=>{const [x,z]=fromCtx(x0c,z0c),i=Math.floor((x-x0)/c),j=Math.floor((z-z0)/c);return i>=0&&j>=0&&i<nx&&j<nz&&g[j*nx+i]===1}}
 async function loadTrees(o){const R=CTX.radius,emp=empreinteProjet();
   const feats=[];let off=0;
   for(let k=0;k<6;k++){loading('Arbres SITG… '+feats.length);
@@ -1077,8 +1167,8 @@ async function loadContext(what){if(CTX.busy)return;CTX.busy=true;const o=geoOri
     let ortho=null,dem=null;
     if(what.terrain){loading('Relief swissALTI3D…');try{dem=await demSampler(o)}catch(e){toast('Relief : '+e.message)}}
     CTX.dem=dem;CTX.hRef=refHeight(o,dem?dem(o.E0,o.N0):0);
-    if(what.ortho){try{ortho=await loadOrtho(o);msg.push('orthophoto')}catch(e){toast(e.message)}}
-    CTX.patch=0;CTX.mask=null;buildGround(o,dem,ortho);if(dem)msg.push('relief');if(CTX.patch)msg.push('terrain de la maquette inséré');
+    if(what.ortho){try{ortho=await loadFond(o);msg.push(FONDS[S.env.fond||'ortho']?.t.toLowerCase()||'fond de plan')}catch(e){toast(e.message)}}CTX.last=what;
+    CTX.T={n:(S.env.north||0)*RAD,tx:0,ty:0,tz:0};CTX.patch=0;CTX.mask=null;CTX.ground=buildGround(o,dem,ortho);if(dem)msg.push('relief');if(CTX.patch)msg.push('terrain de la maquette inséré');
     if(what.sb){try{const n=await loadSb(o);if(n)msg.push('bâtiments swisstopo');else toast('Aucun bâtiment swisstopo trouvé ici')}catch(e){toast('Bâtiments swisstopo : '+e.message)}}
     if((what.sb||what.trees)&&inGeneva(o)){try{const n=await loadTrees(o);if(n)msg.push(n+' arbres SITG')}catch(e){toast('Arbres SITG : '+e.message)}}
     if(what.osm){try{const n=await loadOsm(o);if(n)msg.push(n+' bâtiments OSM')}catch(e){toast(e.message)}}
@@ -1117,7 +1207,7 @@ async function sitgLoad(svc,label){const o=geoOrigin();
     if(fill.length){const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(fill,3));grp.add(new THREE.Mesh(ge,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})))}
     if(line.length){const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(line,3));grp.add(new THREE.LineSegments(ge,new THREE.LineBasicMaterial({color:c})))}
     if(pts.length){const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));grp.add(new THREE.Points(ge,new THREE.PointsMaterial({color:c,size:9,sizeAttenuation:false})))}
-    scene.add(grp);SL.push({svc,label,col,grp,feats,on:true});
+    scene.add(grp);SL.push({svc,label,col,grp,feats,on:true});applyCtxT();
     toast(label+' : '+feats.length+' objets'+(d.exceededTransferLimit?' (limite atteinte)':''));
   }catch(e){toast('SITG : '+e.message)}
   loading(null);renderPanel();req()}
@@ -1128,7 +1218,7 @@ async function sitgSearch(q){if(!sitgCat){loading('Catalogue SITG…');try{const
   return(sitgCat||[]).filter(x=>w.every(t=>n(x).includes(t))).slice(0,30)}
 function pip(p,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,yi]=ring[i],[xj,yj]=ring[j];if((yi>p[1])!==(yj>p[1])&&p[0]<(xj-xi)*(p[1]-yi)/(yj-yi)+xi)c=!c}return c}
 function segD(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
-function sitgPick(pt){const p=[pt.x,pt.z];
+function sitgPick(pt){const p=toCtx(pt.x,pt.z);
   for(const t of CTX.trees||[])if(Math.hypot(p[0]-t.x,p[1]-t.z)<t.r)return{l:{label:'Arbre isolé (SITG)',col:'#8aa57a'},f:{at:t.at}};for(let i=SL.length-1;i>=0;i--){const l=SL[i];if(!l.on)continue;
     for(const f of l.feats){if(f.k==='poly'&&pip(p,f.rings[0])&&!f.rings.slice(1).some(r=>pip(p,r)))return{l,f};
       if(f.k==='line'&&f.paths.some(pa=>pa.some((q,k)=>k&&segD(p,pa[k-1],q)<3)))return{l,f};if(f.k==='pt'&&Math.hypot(p[0]-f.p[0],p[1]-f.p[1])<4)return{l,f}}}return null}
@@ -1455,8 +1545,8 @@ function compass(){const c=$('#compass');if(!c)return;let yaw;
 /* ---------- panneaux ---------- */
 let panel=null;
 const TITLES={vues:'Vues',coupe:'Coupe',style:'Style graphique',env:'Soleil et ombres',ctx:'Contexte réel',calques:'Calques',notes:'Concertation',tchat:'Tchat',partage:'Partager le projet'};
-function openPanel(p){panel=p;$('#panel').classList.add('on');$('#ptitle').textContent=TITLES[p];const db=$(`#bar [data-p="${p}"] .dot`);if(db)db.remove();renderPanel();syncBar()}
-function closePanel(){panel=null;$('#panel').classList.remove('on');syncBar()}
+function openPanel(p){panel=p;$('#panel').classList.add('on');document.body.classList.add('panel-on');$('#ptitle').textContent=TITLES[p];const db=$(`#bar [data-p="${p}"] .dot`);if(db)db.remove();renderPanel();syncBar()}
+function closePanel(){panel=null;$('#panel').classList.remove('on');document.body.classList.remove('panel-on');syncBar()}
 $('#pclose').onclick=closePanel;
 $$('#bar [data-p]').forEach(b=>b.onclick=()=>panel===b.dataset.p?closePanel():openPanel(b.dataset.p));
 const seg=(id,opts,val)=>`<div class="seg" id="${id}">${opts.map(([k,l])=>`<button data-v="${k}" class="${k===val?'on':''}">${l}</button>`).join('')}</div>`;
@@ -1483,12 +1573,24 @@ function renderPanel(){
     h+=`<div class="lab">Fond</div>`+seg('bg',Object.entries(BGS).map(([k,v])=>[k,k==='auto'?'Auto':v[0]]),S.env.bg);
     h+=`<label class="sw"><input type="checkbox" id="ed" ${S.edges?'checked':''}> Arêtes</label>`;
   }
-  if(panel==='ctx'){const E=S.env,go=geoOrigin();
+  if(panel==='ctx'&&PL.on){const n=S.env.north||0;
+    h+=`<div class="lab" style="margin-top:0">Placer la maquette</div>`+seg('plmode',[['move','Déplacer'],['rot','Tourner'],['pts','2 points']],PL.mode);
+    h+=`<p class="hint" style="margin:8px 0">${PL.mode==='move'?'Faites glisser le plan sous la maquette.':PL.mode==='rot'?'Glissez autour de la maquette pour faire pivoter le plan.':PLTXT[PL.pts.length]}</p>`;
+    h+=`<div class="lab">Orientation · <b id="pll">${Math.round(n)}°</b></div>${range('plrot',n>180?n-360:n,-180,180,.5)}<div class="filters" style="margin:4px 0;flex-wrap:wrap"><button data-plr="-5">−5°</button><button data-plr="-1">−1°</button><button data-plr="1">+1°</button><button data-plr="5">+5°</button></div>`;
+    h+=`<div class="lab">Hauteur de la maquette · <b id="plzl">${(-CTX.T.ty).toFixed(1)} m</b></div><div class="filters" style="margin:4px 0;flex-wrap:wrap"><button data-plz="-1">−1 m</button><button data-plz="-.1">−10 cm</button><button data-plz=".1">+10 cm</button><button data-plz="1">+1 m</button><button data-plz="0">Sur le terrain</button></div>`;
+    h+=`<div class="two" style="margin-top:12px"><button class="full" id="plno">Annuler</button><button class="full red" id="plok">Valider</button></div><p class="hint" style="margin-top:6px">Le placement est gardé avec le projet ; le contexte est rechargé au bon endroit.</p>`;
+  }
+  else if(panel==='ctx'){const E=S.env,go=geoOrigin();
     h+=seg('ctab2',[['sw','swisstopo 3D'],['sitg','Données SITG']],ctab2);
     if(ctab2==='sw'){
-    h+=`<div class="ctx" style="margin-top:12px"><div class="lab" style="margin-top:0">Terrain, bâtiments et orthophoto</div>${go.geo?`<p class="hint">Maquette géoréférencée : le contexte se place à ses coordonnées (MN95).</p>`:`<div class="copy"><input class="field" id="addr" placeholder="Adresse, lieu, commune" value="${esc(E.placeLabel||'')}"><button class="chipb" id="addrgo">Chercher</button></div><div id="addrres"></div>`}
-      <button class="full red" id="ctx3d">Charger terrain, bâtiments et orthophoto</button>${inGeneva(go)?'<p class="hint" style="margin:6px 0 0">À Genève, les arbres isolés du SITG sont ajoutés en 3D.</p>':''}
-      <div class="two"><button class="full" id="ctxortho">Orthophoto seule</button><button class="full" id="ctxosm">Bâtiments OSM</button></div>
+    h+=`<div class="ctx" style="margin-top:12px"><div class="lab" style="margin-top:0">Terrain, bâtiments et fond de plan</div>${go.geo&&!go.cal?`<p class="hint">Maquette géoréférencée : le contexte se place à ses coordonnées (MN95).</p>`:`<div class="copy"><input class="field" id="addr" placeholder="Adresse, lieu, commune" value="${esc(E.placeLabel||'')}"><button class="chipb" id="addrgo">Chercher</button></div><div id="addrres"></div>`}
+      <button class="full red" id="ctx3d">Charger le contexte 3D</button>${inGeneva(go)?'<p class="hint" style="margin:6px 0 0">À Genève, les arbres isolés du SITG sont ajoutés en 3D.</p>':''}
+      <div class="two"><button class="full" id="ctxortho">Terrain et fond seuls</button><button class="full" id="ctxosm">Bâtiments OSM</button></div>
+      <div class="lab">Fond de plan au sol</div><div class="filters" style="flex-wrap:wrap;margin:2px 0 6px">${Object.entries(FONDS).filter(([k])=>k!=='perso'||CTX.perso).map(([k,f])=>`<button data-fond="${k}" class="${(E.fond||'ortho')===k?'on':''}">${esc(k==='perso'?CTX.perso.nom:f.t)}</button>`).join('')}${(E.fond||'').startsWith('sitg:')?`<button class="on" data-fond="${esc(E.fond)}">${esc(fondNom(E.fond))}</button>`:''}</div>
+      <button class="full" id="planimp">Importer un plan géoréférencé (QGIS)</button><input type="file" id="planfile" accept=".tif,.tiff,.png,.jpg,.jpeg,.pgw,.jgw,.pngw,.jpgw,.wld,.tfw" multiple hidden>
+      <p class="hint" style="margin:4px 0 0">GeoTIFF, ou PNG/JPEG avec son fichier de calage (.pgw, .jgw). Coordonnées MN95, MN03, WGS 84 ou Web Mercator. Vous pouvez aussi le glisser sur la vue.</p>
+      ${inGeneva(go)?`<div class="copy" style="margin-top:8px"><input class="field" id="fondq" placeholder="Fonds SITG : plan d’ensemble, orthophoto 1932…"><button class="chipb" id="fondgo">Chercher</button></div><div id="fondres"></div>`:''}
+      ${CTX.objs.length?`<button class="full" id="plgo" style="margin-top:10px">Placer la maquette</button>`:''}${E.calage&&E.calage.E?`<p class="hint">Maquette calée : E ${Math.round(E.calage.E)} · N ${Math.round(E.calage.N)} · nord ${Math.round(E.north||0)}°${E.calage.z!=null?' · cote '+E.calage.z+' m':''} <button class="chipb" id="plraz">Retirer le calage</button></p>`:''}
       <div class="lab">Rayon du contexte · <b id="rl">${CTX.radius} m</b></div>${range('rad',CTX.radius,150,800,50)}
       ${CTX.objs.length?`<button class="full" id="ctxclear">Retirer le contexte</button>`:''}
       <p class="hint" style="margin-top:8px">Terrain swissALTI3D, bâtiments swissBUILDINGS3D et orthophoto SWISSIMAGE (swisstopo). Le style « Blanc et orthophoto » montre la photo au sol.</p></div>`;
@@ -1578,6 +1680,7 @@ $('#pbody').addEventListener('click',e=>{
     if(id==='ct'){S.cut=v;if(v==='box'&&S.box.length!==6)S.box=[0,0,0,1,1,1];applyCut();renderPanel()}
     if(id==='ctab'){ctab=v;renderPanel()}
     if(id==='ctab2'){ctab2=v;renderPanel()}
+    if(id==='plmode'){PL.mode=v;PL.pts=[];plMarques();renderPanel()}
     if(id==='bg'){S.env.bg=v;sceneBg();renderPanel()}
     if(id==='dq'){S.env.date=S.env.date.slice(0,4)+'-'+v;placeSun();renderPanel()}
     if(id==='gp'){S.group=v;renderPanel()}
@@ -1587,9 +1690,19 @@ $('#pbody').addEventListener('click',e=>{
   if(t.dataset.slrm){e.preventDefault();sitgRemove(t.dataset.slrm);return}
   if(t.id==='sitggo'){const q=$('#sitgq').value.trim();if(q)sitgSearch(q).then(rs=>{$('#sitgres').innerHTML=rs.length?rs.map(x=>`<button class="addr" data-sitg="${esc(x)}" data-sl="${esc(x.replace(/^Hosted\//,'').replace(/_/g,' ').toLowerCase())}">${esc(x)}</button>`).join(''):'<p class="hint">Aucune couche.</p>'})}
   if(t.id==='ctx3d')loadContext({terrain:true,ortho:true,sb:true});if(t.id==='ctxortho')loadContext({ortho:true});if(t.id==='ctxosm')loadContext({terrain:true,ortho:true,osm:true});
+  if(t.dataset.fond){setFond(t.dataset.fond);return}
+  if(t.dataset.fsitg){setFond('sitg:'+t.dataset.fsitg);return}
+  if(t.id==='planimp'){$('#planfile').click();return}
+  if(t.id==='fondgo'){const q=$('#fondq').value.trim();if(q)fondSitgSearch(q).then(r=>{$('#fondres').innerHTML=r.length?r.map(n=>`<button class="addr" data-fsitg="${esc(n)}">${esc(n.replace(/_/g,' ').toLowerCase())}</button>`).join(''):'<p class="hint">Aucun fond trouvé.</p>'});return}
+  if(t.id==='plgo'){plDebut();return}
+  if(t.id==='plno'){plFin(false);return}
+  if(t.id==='plok'){plFin(true);return}
+  if(t.id==='plraz'){delete S.env.calage;if(P.on)api('/meta',{method:'PATCH',json:{env:S.env}}).catch(()=>{});toast('Calage retiré');if(CTX.objs.length)loadContext(CTX.last||{terrain:true,ortho:true,sb:true});else renderPanel();return}
+  if(t.dataset.plr){plTourner(+t.dataset.plr*RAD);return}
+  if(t.dataset.plz){const v=+t.dataset.plz;CTX.T.ty=v===0?0:CTX.T.ty-v;applyCtxT();const l=$('#plzl');if(l)l.textContent=(-CTX.T.ty).toFixed(1)+' m';return}
   if(t.id==='ctxclear'){clearCtx();hideDemoGround(false);applyVis();renderPanel()}
   if(t.id==='addrgo'){const q=$('#addr').value.trim();if(q)searchPlace(q).then(rs=>{$('#addrres').innerHTML=rs.length?rs.map((r,i)=>`<button class="addr" data-lat="${r.lat}" data-lon="${r.lon}" data-label="${esc(r.label)}">${esc(r.label)}</button>`).join(''):'<p class="hint">Aucun résultat.</p>'}).catch(()=>toast('Recherche indisponible'))}
-  if(t.dataset.lat){S.env.lat=+t.dataset.lat;S.env.lon=+t.dataset.lon;S.env.place='custom';S.env.placeLabel=t.dataset.label;placeSun();renderPanel();toast('Lieu choisi : '+t.dataset.label)}
+  if(t.dataset.lat){S.env.lat=+t.dataset.lat;S.env.lon=+t.dataset.lon;{const [E0,N0]=wgsToLv95(S.env.lat,S.env.lon);S.env.calage={E:+E0.toFixed(2),N:+N0.toFixed(2),z:null}}S.env.place='custom';S.env.placeLabel=t.dataset.label;placeSun();renderPanel();toast('Lieu choisi : '+t.dataset.label)}
   if(t.id==='vsave')saveView();
   if(t.id==='pstart')presStart(false);if(t.id==='ptour')presStart(true);if(t.id==='pdf')exportPdf();
   if(t.dataset.edit){editVue(t.dataset.edit);return}if(t.dataset.up){moveVue(t.dataset.up);return}
@@ -1626,13 +1739,13 @@ $('#pbody').addEventListener('click',e=>{
   if(t.id==='pleave')leaveProject();
   if(t.dataset.copy){const v=t.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Lien copié')).catch(()=>{const i=t.previousElementSibling;i.select();toast('Sélectionnez le lien puis copiez-le')})}
 });
-$('#pbody').addEventListener('keydown',e=>{if(e.target.id==='addr'&&e.key==='Enter'){e.preventDefault();$('#addrgo').click()}if(e.target.id==='sitgq'&&e.key==='Enter'){e.preventDefault();$('#sitggo').click()}});
-$('#pbody').addEventListener('change',e=>{const t=e.target;if(t.dataset.slon){const l=SL.find(x=>x.svc===t.dataset.slon);if(l){l.on=t.checked;l.grp.visible=t.checked;req()}}if(t.id==='nstat')setStatut(thread,t.value);if(t.id==='heat'){S.heat=t.checked;updHeat()}});
-$('#pbody').addEventListener('input',e=>{const t=e.target;
+$('#pbody').addEventListener('keydown',e=>{if(e.target.id==='addr'&&e.key==='Enter'){e.preventDefault();$('#addrgo').click()}if(e.target.id==='fondq'&&e.key==='Enter'){e.preventDefault();$('#fondgo').click()}if(e.target.id==='sitgq'&&e.key==='Enter'){e.preventDefault();$('#sitggo').click()}});
+$('#pbody').addEventListener('change',e=>{const t=e.target;if(t.id==='planfile'){importPlan([...t.files]);t.value='';return}if(t.dataset.slon){const l=SL.find(x=>x.svc===t.dataset.slon);if(l){l.on=t.checked;l.grp.visible=t.checked;req()}}if(t.id==='nstat')setStatut(thread,t.value);if(t.id==='heat'){S.heat=t.checked;updHeat()}});
+$('#pbody').addEventListener('input',e=>{const t=e.target;if(t.id==='plrot'){plTourner((+t.value-(((CTX.T.n/RAD)%360+540)%360-180))*RAD);return}
   if(t.id==='cv'){S.cutV=+t.value;applyCut()}
   if(t.id==='guides'){S.guides=t.checked;updGizmo()}
   if(t.id==='hr'){S.env.hour=+t.value;$('#hl').textContent=hhmm(S.env.hour);placeSun();sunStatus()}
-  if(t.id==='north'){S.env.north=+t.value;$('#nl').textContent=Math.round(S.env.north)+'°';placeSun();compass()}
+  if(t.id==='north'){S.env.north=+t.value;$('#nl').textContent=Math.round(S.env.north)+'°';if(CTX.objs.length){CTX.T.n=S.env.north*RAD;applyCtxT()}placeSun();compass()}
   if(t.id==='rad'){CTX.radius=+t.value;$('#rl').textContent=CTX.radius+' m'}
   if(t.id==='sunk'){S.env.sun=+t.value;placeSun()}
   if(t.id==='amb'){S.env.amb=+t.value;placeSun()}
@@ -1646,7 +1759,7 @@ $('#pbody').addEventListener('input',e=>{const t=e.target;
 $('#imp').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)importFiles(f)};
 let dropT=null;addEventListener('dragover',e=>{e.preventDefault();if([...(e.dataTransfer.types||[])].includes('Files')){$('#drop').classList.add('on');clearTimeout(dropT);dropT=setTimeout(()=>$('#drop').classList.remove('on'),400)}});
-addEventListener('drop',e=>{e.preventDefault();$('#drop').classList.remove('on');const f=[...e.dataTransfer.files].filter(f=>/\.(ifc|glb|gltf)$/i.test(f.name));if(f.length)importFiles(f)});
+addEventListener('drop',e=>{e.preventDefault();$('#drop').classList.remove('on');const all=[...e.dataTransfer.files],f=all.filter(f=>/\.(ifc|glb|gltf)$/i.test(f.name));if(f.length)importFiles(f);else if(all.some(f=>/\.(tiff?|png|jpe?g)$/i.test(f.name)))importPlan(all)});
 $('#fit').onclick=()=>{const dir=cam.position.clone().sub(controls.target);fly(S.tool==='walk'?new THREE.Vector3(1,.75,1.1):dir,S.camMode==='ortho')};
 
 $('#compass').onclick=()=>{if(S.tool==='walk')return;const t=controls.target,d=cam.position.clone().sub(t),r=Math.hypot(d.x,d.z),a=-S.env.north*Math.PI/180;
@@ -1688,7 +1801,7 @@ $('#me').onclick=async()=>{if(P.on){if(!P.me)joinDialog();else openPanel('partag
   if(P.api&&q.get('p')){const cle=q.get('cle');if(cle){store.set('mc.cle.'+q.get('p'),cle);history.replaceState(null,'','?p='+q.get('p'))}await openProject(q.get('p'),cle)}
   else if(q.get('p'))toast('Serveur de partage injoignable : projet en mode local')})();
 requestAnimationFrame(loop);
-window.__mc={empreinteProjet,CTX,controls,S,objs,views,importFiles,setCam,fly,openPanel,setTool,restoreView,saveView,cam:()=>cam,renderer,handles,P,THREE};
+window.__mc={geoOrigin,PL,empreinteProjet,CTX,controls,S,objs,views,importFiles,setCam,fly,openPanel,setTool,restoreView,saveView,cam:()=>cam,renderer,handles,P,THREE};
 }
 </script>
 </body>
