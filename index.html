@@ -271,6 +271,27 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 #walkpad .f{grid-column:2}#walkpad .l{grid-row:2;grid-column:1}#walkpad .b{grid-row:2;grid-column:2}#walkpad .r{grid-row:2;grid-column:3}
 @media(max-width:600px){#drawbar,#walkpad{bottom:84px}#drawbar{max-width:calc(100vw - 16px);overflow-x:auto}#drawbar button span{display:none}}
 
+#volbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));display:none;flex-direction:column;gap:6px;padding:6px;border-radius:var(--r-carte);box-shadow:var(--sh-p);z-index:6;width:max-content;max-width:calc(100vw - 16px)}
+body.vol-on #volbar{display:flex}body.vol-on.panel-on:not(.manette) #volbar{display:none}
+.vb-modes{display:flex;gap:4px}.vb-modes button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:64px;height:54px;padding:0 6px;border-radius:var(--r-bouton);font-size:11px;font-weight:500;color:var(--ink)}
+.vb-modes button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vb-modes button.on{background:var(--grad);color:#fff}.vb-modes .vb-fin{background:var(--surface-2)}
+#vbinfo{font-size:12.5px;padding:2px 6px 4px;max-width:420px}#vbinfo:empty{display:none}#vbinfo .vrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+#vbinfo .vrow button{height:36px;min-width:36px;padding:0 10px;border-radius:var(--r-bouton);background:var(--surface-2);font-weight:600;font-size:13px}#vbinfo .vrow button.del{color:var(--coral)}
+#vbinfo .vn{font-size:15px;font-weight:700;min-width:70px;text-align:center}#vbinfo .vc{width:26px;height:26px;min-width:26px!important;padding:0!important;border-radius:50%!important;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+#vbinfo .vh{color:var(--mute)}
+#mtop,#mpil{display:none}
+body.manette header .tr,body.manette #bar,body.manette #mode,body.manette #install,body.manette .vb-fin{display:none!important}
+body.manette #mtop{display:flex;position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:var(--r-carte);box-shadow:var(--sh-p);z-index:7;max-width:calc(100vw - 16px)}
+#mtop>div:first-child{display:flex;flex-direction:column;line-height:1.15;min-width:0}#mtop small{color:var(--mute);font-size:11.5px;max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mdot{width:9px;height:9px;border-radius:50%;background:#c9cbd6;flex:none}#mdot.ok{background:var(--mint)}
+body.manette header .brand{visibility:hidden}
+body.manette #volbar{bottom:calc(12px + env(safe-area-inset-bottom))}body.manette.pilote #volbar{display:none}
+body.manette.pilote #mpil{display:block;position:fixed;left:8px;right:8px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:auto;padding:14px;border-radius:var(--r-carte);box-shadow:var(--sh-p);z-index:6}
+#mpil .pad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin:4px 0 10px}#mpil .pad button,#mpil .row button{height:54px;border-radius:var(--r-bouton);background:var(--surface-2);font-weight:600;font-size:15px}
+#mpil .row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}#mpil .row button{flex:1;min-width:90px;height:44px;font-size:13px}
+#qrdlg{position:fixed;inset:0;background:rgba(20,22,40,.35);display:none;place-items:center;z-index:20;backdrop-filter:blur(4px)}#qrdlg.on{display:grid}
+#qrdlg .qrc{position:relative;width:min(380px,calc(100vw - 32px));padding:22px;border-radius:var(--r-carte);box-shadow:var(--sh-p);text-align:center}#qrdlg h3{margin:0 0 6px;font-size:19px}#qrdlg p{margin:0 0 12px;color:var(--mute);font-size:13.5px}
+#qrimg{background:#fff;border-radius:14px;padding:10px;display:inline-block;margin-bottom:12px}#qrimg svg{display:block;width:230px;height:230px}#qrx{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center}
 #plbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));display:none;align-items:center;gap:4px;padding:5px 5px 5px 14px;border-radius:var(--r-carte);box-shadow:var(--sh-p);z-index:6;font-size:13px;font-weight:500;white-space:nowrap}
 body.placing:not(.panel-on) #plbar{display:flex}
 @media(max-width:600px){#plbar>span{display:none}#plbar{padding:5px}}
@@ -360,6 +381,8 @@ body.presenting header,body.presenting #bar,body.presenting #panel,body.presenti
   <button data-p="calques"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg><span class="lb">Calques</span></button>
   <span class="sep"></span><button data-t="walk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="4" r="1.8"/><path d="M9 21l2.2-6.2M11.2 14.8l2.8 2.7V21M8 11.5l3-3.3 3.3.8 2 3"/><path d="M11 8.2l.2 6.6"/></svg><span class="lb">Promenade</span></button>
   <button data-t="mesure"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span class="lb">Mesure</span></button>
+  <button data-a="vol"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l6-3 6 3v11"/><path d="M16 12l4-2v10"/><path d="M4 20h16M8 12h4M8 16h4"/></svg><span class="lb">Volumes</span></button>
+  <button data-a="manette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/><path d="M9 8l3-2 3 2v5H9z"/></svg><span class="lb">Manette</span></button>
   <button data-a="pres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span class="lb">Présenter</span></button>
   <button data-t="note" class="c-only"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="lb">Note</span></button>
   <button data-t="draw"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.2-1L19 8.2 15.8 5 5 15.8z"/><path d="M13.8 7l3.2 3.2"/></svg><span class="lb">Croquis</span></button>
@@ -378,6 +401,10 @@ body.presenting header,body.presenting #bar,body.presenting #panel,body.presenti
   <button id="dclear"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Effacer</span></button>
   <button id="dsave" class="save"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Enregistrer</span></button>
 </div>
+<div id="volbar" class="glass"><div class="vb-modes"><button data-vm="nav" title="Déplacer la vue"><svg class="i" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5v-2a1.5 1.5 0 0 1 3 0V12M14 10.5a1.5 1.5 0 0 1 3 0V12M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4.5 15a1.5 1.5 0 0 1 2.5-1.7L8 15"/></svg><span>Vue</span></button><button data-vm="rect"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg><span>Rectangle</span></button><button data-vm="poly"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 6-3 10H7L4 9z"/></svg><span>Polygone</span></button><button data-vm="sel"><svg class="i" viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></svg><span>Modifier</span></button><button id="vbfin" class="vb-fin" title="Terminer"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><span>Terminer</span></button></div><div id="vbinfo"></div></div>
+<div id="mtop" class="glass"><div><b>Télécommande</b><small id="mtitre"></small></div><span id="mdot"></span><div class="seg" id="mtab"><button data-v="dessin" class="on">Dessiner</button><button data-v="pilote">Piloter l’écran</button></div></div>
+<div id="mpil" class="glass"></div>
+<div id="qrdlg"><div class="qrc glass"><button id="qrx" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Télécommande</h3><p>Scannez ce code avec un iPhone ou un iPad pour dessiner des volumes et piloter cet écran.</p><div id="qrimg"></div><div class="copy"><input class="field" id="qrlien" readonly><button class="chipb" id="qrcopy">Copier</button></div><p class="hint" id="qrnb"></p></div></div>
 <div id="plbar" class="glass"><span>Placement en cours</span><button id="plbre">Réglages</button><button id="plbno">Annuler</button><button id="plbok" class="save">Valider</button></div>
 <div id="measbar" class="glass"><button id="mclear">Effacer les mesures</button><button id="mdone" class="save">Terminer</button></div>
 <div id="pres"><div id="pcap" class="glass"><small id="pcnt"></small><h2 id="ptt"></h2><p id="ptx"></p></div>
@@ -400,6 +427,7 @@ body.presenting header,body.presenting #bar,body.presenting #panel,body.presenti
 <script src="lib/BufferGeometryUtils.js"></script>
 <script src="lib/DRACOLoader.js"></script>
 <script src="lib/meshopt_decoder.js"></script>
+<script src="lib/qrcode.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -859,7 +887,7 @@ $('#dsave').onclick=async()=>{if(!strokes.length){toast('Dessinez d’abord sur 
 controls.addEventListener('start',()=>{if(shownSketch){shownSketch=null;redrawSketch()}});
 
 /* ---------- outils ---------- */
-function setTool(t){
+function setTool(t){if(t&&window.__volStop)window.__volStop();
   if(S.tool==='walk'&&t!=='walk')toggleWalk(false);
   if(t==='walk'){toggleWalk(true);return}
   S.tool=t;sk.classList.toggle('on',t==='draw');$('#drawbar').classList.toggle('on',t==='draw');$('#measbar').classList.toggle('on',t==='mesure');if(t!=='mesure'){measA=null;updMeas()}
@@ -1416,6 +1444,9 @@ async function joinDialog(){
   store.set('mc.name',P.me.nom);store.set('mc.moi.'+P.id,P.me);connectWs();renderMe();renderPanel();toast('Bienvenue, '+P.me.nom);return true}
 function upsert(arr,it){const i=arr.findIndex(x=>x.id===it.id);if(i<0)arr.push(it);else arr[i]=it}
 function applyMsg(m){
+  if(m.t==='vol'){if(m.item.id!==VOL.dragId)upsert(VOL.list,m.item);volRender();volUI();return}
+  if(m.t==='cmd'){if(MAN.paire&&m.paire===MAN.paire)execCmd(m.c||{});return}
+  if(m.t==='suppr'&&String(m.id).startsWith('b')){VOL.list=VOL.list.filter(v=>v.id!==m.id);if(VOL.sel===m.id)VOL.sel=null;volRender();volUI();return}
   if(m.t==='note'){m.item.rep=m.item.rep||[];upsert(notes,m.item)}
   else if(m.t==='chat')upsert(chat,m.item);
   else if(m.t==='vue')upsert(views,m.item);
@@ -1434,8 +1465,8 @@ function connectWs(){if(!P.on||!P.me)return;try{if(P.ws)P.ws.close()}catch(e){}
   const u=P.api.replace(/^http/,'ws')+'/p/'+P.id+'/ws?jeton='+encodeURIComponent(P.me.jeton);
   const ws=new WebSocket(u);P.ws=ws;
   ws.onmessage=e=>{try{applyMsg(JSON.parse(e.data))}catch(x){}};
-  ws.onopen=()=>{wsTry=0;renderMe()};
-  ws.onclose=()=>{if(P.ws!==ws)return;renderMe();setTimeout(()=>{if(P.ws===ws)connectWs()},Math.min(15000,1000*2**wsTry++))};
+  ws.onopen=()=>{wsTry=0;renderMe();const d=$('#mdot');if(d)d.classList.add('ok')};
+  ws.onclose=()=>{if(P.ws!==ws)return;renderMe();const d=$('#mdot');if(d)d.classList.remove('ok');setTimeout(()=>{if(P.ws===ws)connectWs()},Math.min(15000,1000*2**wsTry++))};
 }
 setInterval(()=>{if(P.ws&&P.ws.readyState===1)P.ws.send('{"t":"ping"}')},25000);
 async function act(a){try{const r=await api('/action',{method:'POST',json:a});applyMsg(r);return r.item}catch(e){toast(e.message);return null}}
@@ -1501,13 +1532,15 @@ async function openProject(id,cle){
   P.id=id;P.cle=cle||store.get('mc.cle.'+id,null);
   try{const d=await api('');P.on=true;P.meta=d.meta;P.anim=d.animateur;P.presence=d.presence||[];
     if(P.cle&&d.animateur)store.set('mc.cle.'+id,P.cle);else P.cle=null;
-    notes=d.notes.map(n=>({...n,rep:n.rep||[]}));chat=d.chat;views=d.vues;questions=d.questions||[];
+    notes=d.notes.map(n=>({...n,rep:n.rep||[]}));chat=d.chat;views=d.vues;questions=d.questions||[];VOL.list=d.volumes||[];volRender();
     $('#proj').textContent=P.meta.titre;
     for(const f of P.meta.fichiers){loading('Téléchargement de '+f.nom+'…');
       const r=await fetch(P.api+'/p/'+id+'/fichiers/'+encodeURIComponent(f.nom));if(!r.ok)throw new Error('Fichier '+f.nom+' indisponible');
       await importFiles([new File([await r.arrayBuffer()],f.nom)],true)}
     if(P.meta.env)S.env={...S.env,...P.meta.env};placeSun();
     const me=store.get('mc.moi.'+id,null);if(me){P.me=me;connectWs()}
+    if(MAN.on&&!P.me){try{if(P.meta.protege)await joinDialog();else{P.me=await api('/rejoindre',{method:'POST',json:{nom:'Télécommande',info:'iPad / iPhone'}});store.set('mc.moi.'+id,P.me);connectWs()}}catch(e){toast(e.message)}}
+    if(MAN.on)manetteVue();
     loading(null);renderMe();req();
 
   }catch(e){loading(null);P.on=false;toast('Projet introuvable : '+e.message)}
@@ -1831,8 +1864,114 @@ $('#me').onclick=async()=>{if(P.on){if(!P.me)joinDialog();else openPanel('partag
 (async()=>{P.api=await trouverApi();const q=new URLSearchParams(location.search);
   if(P.api&&q.get('p')){const cle=q.get('cle');if(cle){store.set('mc.cle.'+q.get('p'),cle);history.replaceState(null,'','?p='+q.get('p'))}await openProject(q.get('p'),cle)}
   else if(q.get('p'))toast('Serveur de partage injoignable : projet en mode local')})();
+/* ---------- volumes d'atelier : emprises dessinées en plan, étages ajoutés ou retirés ---------- */
+const VOL={on:false,mode:'rect',list:store.get('mc.vol.v1',[])||[],sel:null,g:new THREE.Group(),apercu:null,poly:[],drag:null,envoi:0,dragId:null,tmo:0};
+scene.add(VOL.g);
+const VCOL=['#9b8cf6','#ff8a65','#4dabf7','#51cf66','#fcc419','#f783ac','#a9a49a'];
+const volAire=v=>{let a=0;const p=v.pts;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1]}return Math.abs(a)/2};
+function volBase(v){const c=v.pts.reduce((a,p)=>[a[0]+p[0]/v.pts.length,a[1]+p[1]/v.pts.length],[0,0]);if(CTX.dem&&CTX.objs.length){const [x,z]=toCtx(c[0],c[1]);return hAt(x,z)+CTX.T.ty}return groundY()-.03}
+function volRender(){for(const c of [...VOL.g.children]){VOL.g.remove(c);c.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+  for(const v of VOL.list){const y0=volBase(v),H=v.etages*v.hEt,sel=v.id===VOL.sel,grp=new THREE.Group();
+    let sh;try{sh=new THREE.Shape(v.pts.map(p=>new THREE.Vector2(p[0],-p[1])))}catch(e){continue}
+    const g=new THREE.ExtrudeGeometry(sh,{depth:H,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,y0,0);
+    const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:v.col,emissive:sel?0x2a2350:0}));m.castShadow=m.receiveShadow=true;m.userData.vol=v.id;grp.add(m);
+    grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,25),new THREE.LineBasicMaterial({color:sel?0x3b2fd0:0x3d3a52})));
+    const fl=[];for(let k=1;k<v.etages;k++){const y=y0+k*v.hEt;for(let i=0;i<v.pts.length;i++){const a=v.pts[i],b=v.pts[(i+1)%v.pts.length];fl.push(a[0],y,a[1],b[0],y,b[1])}}
+    if(fl.length){const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(fl,3));grp.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x3d3a52,transparent:true,opacity:.55})))}
+    VOL.g.add(grp)}
+  req()}
+function volApercu(pts,ferme){if(VOL.apercu){gscene.remove(VOL.apercu);VOL.apercu.geometry.dispose();VOL.apercu=null}if(!pts||pts.length<2){req();return}
+  const y=groundY()+.3,a=[];pts.forEach(p=>a.push(p[0],y,p[1]));if(ferme)a.push(pts[0][0],y,pts[0][1]);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));
+  VOL.apercu=new THREE.Line(g,new THREE.LineBasicMaterial({color:0x5b5bf6,depthTest:false}));VOL.apercu.renderOrder=9;gscene.add(VOL.apercu);req()}
+const volId=()=>'b'+Math.random().toString(36).slice(2,12).padEnd(10,'0');
+function volEnvoyer(v,imm){v.maj=Date.now();
+  if(P.on&&P.me){const t=performance.now();clearTimeout(VOL.tmo);if(!imm&&t-VOL.envoi<160){VOL.tmo=setTimeout(()=>volEnvoyer(v,true),170);return}VOL.envoi=t;
+    const {id,pts,etages,hEt,col,nom}=v,msg={t:'vol',vol:{id,pts,etages,hEt,col,nom}};if(P.ws&&P.ws.readyState===1)P.ws.send(JSON.stringify(msg));else act(msg)}
+  else store.set('mc.vol.v1',VOL.list)}
+async function volCreer(pts){const mien=P.me?P.me.uid:'moi',n=VOL.list.filter(v=>(v.uid||'moi')===mien).length;
+  if(P.on&&!P.me&&!(await ensureMe()))return;
+  const v={id:volId(),pts:pts.map(p=>[+p[0].toFixed(2),+p[1].toFixed(2)]),etages:3,hEt:3,col:VCOL[(n+(P.me?P.me.uid.charCodeAt(0):0))%VCOL.length],nom:'',uid:mien,who:myName()||''};
+  VOL.list.push(v);VOL.sel=v.id;volRender();volUI();volEnvoyer(v,true);if(MAN.on||innerWidth<600)VOL.mode='sel';volUI()}
+function volSuppr(id){VOL.list=VOL.list.filter(v=>v.id!==id);if(VOL.sel===id)VOL.sel=null;volRender();volUI();if(P.on&&P.me)act({t:'suppr',id});else store.set('mc.vol.v1',VOL.list)}
+function volPick(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/VH())*2+1);ray.setFromCamera(ndc,cam);const h=ray.intersectObjects(VOL.g.children.map(g=>g.children[0]),false)[0];return h?h.object.userData.vol:null}
+const VHINT={nav:'Glissez pour déplacer la vue, pincez pour zoomer.',rect:'Glissez sur le plan pour tracer une emprise.',poly:'Touchez chaque angle, puis le premier point pour fermer.',sel:'Touchez un volume pour le choisir, glissez-le pour le déplacer.'};
+function volUI(){$$('#volbar [data-vm]').forEach(b=>b.classList.toggle('on',b.dataset.vm===VOL.mode));
+  const v=VOL.list.find(x=>x.id===VOL.sel),tot=VOL.list.reduce((a,x)=>a+volAire(x)*x.etages,0);let h='';
+  if(v){const sb=volAire(v);h+=`<div class="vrow"><button data-ve="-1" aria-label="Retirer un étage">−</button><span class="vn">${v.etages===1?'R':'R+'+(v.etages-1)}</span><button data-ve="1" aria-label="Ajouter un étage">+</button><span class="vh">${v.etages} niv. · ${(v.etages*v.hEt).toFixed(1).replace('.0','')} m</span></div>
+    <div class="vrow"><span class="vh">Au sol ${Math.round(sb)} m² · plancher ${Math.round(sb*v.etages)} m²</span></div>
+    <div class="vrow"><button data-vh="-.25">Étage −</button><span class="vh">${v.hEt.toFixed(2).replace(/0$/,'')} m/étage</span><button data-vh=".25">Étage +</button>${VCOL.map(c=>`<button class="vc" data-vcol="${c}" style="background:${c}"></button>`).join('')}</div>
+    <div class="vrow"><button data-vrot="-15">⟲ 15°</button><button data-vrot="15">⟳ 15°</button><button data-vdup="1">Dupliquer</button><button class="del" data-vdel="1">Supprimer</button></div>`}
+  else h+=`<div class="vh" style="padding-top:4px">${VHINT[VOL.mode]}${VOL.list.length?` · ${VOL.list.length} volume${VOL.list.length>1?'s':''}, ${Math.round(tot)} m² de plancher`:''}</div>`;
+  $('#vbinfo').innerHTML=h}
+function volOn(on){VOL.on=on;document.body.classList.toggle('vol-on',on);$('#bar [data-a="vol"]').classList.toggle('on',on);if(!on){VOL.sel=null;VOL.poly=[];volApercu(null);volRender()}else if(!MAN.on)setTool(null);volUI();controls.enabled=true}
+$('#bar [data-a="vol"]').onclick=()=>volOn(!VOL.on);window.__volStop=()=>{if(VOL.on&&!MAN.on)volOn(false)};
+$('#vbfin').onclick=()=>volOn(false);
+$('#volbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=VOL.list.find(x=>x.id===VOL.sel);
+  if(b.dataset.vm){VOL.mode=b.dataset.vm;VOL.poly=[];volApercu(null);if(VOL.mode!=='sel'){VOL.sel=null;volRender()}volUI();return}
+  if(!v)return;
+  if(b.dataset.ve){v.etages=Math.max(1,Math.min(80,v.etages+ +b.dataset.ve))}
+  if(b.dataset.vh){v.hEt=Math.max(2,Math.min(8,+(v.hEt+ +b.dataset.vh).toFixed(2)))}
+  if(b.dataset.vcol)v.col=b.dataset.vcol;
+  if(b.dataset.vrot){const a=+b.dataset.vrot*RAD,c=v.pts.reduce((s,p)=>[s[0]+p[0]/v.pts.length,s[1]+p[1]/v.pts.length],[0,0]),co=Math.cos(a),si=Math.sin(a);v.pts=v.pts.map(p=>{const x=p[0]-c[0],z=p[1]-c[1];return[+(c[0]+x*co-z*si).toFixed(2),+(c[1]+x*si+z*co).toFixed(2)]})}
+  if(b.dataset.vdup){volCreer(v.pts.map(p=>[p[0]+6,p[1]+6]));const n=VOL.list[VOL.list.length-1];n.etages=v.etages;n.hEt=v.hEt;n.col=v.col;volRender();volUI();volEnvoyer(n,true);return}
+  if(b.dataset.vdel){volSuppr(v.id);return}
+  volRender();volUI();volEnvoyer(v,true)});
+addEventListener('pointerdown',e=>{if(!VOL.on||PL.on||VOL.mode==='nav'||e.target!==renderer.domElement||e.button>0)return;e.stopPropagation();controls.enabled=false;const p=plSol(e);
+  if(VOL.mode==='rect'){if(p)VOL.drag={k:'rect',a:p,b:p,x:e.clientX,y:e.clientY}}
+  else if(VOL.mode==='poly')VOL.drag={k:'tap',x:e.clientX,y:e.clientY};
+  else{const id=volPick(e);VOL.sel=id;volRender();volUI();VOL.drag=id&&p?{k:'move',p,id,x:e.clientX,y:e.clientY}:{k:'none',x:e.clientX,y:e.clientY};if(id)VOL.dragId=id}},true);
+addEventListener('pointermove',e=>{if(!VOL.on||PL.on)return;const d=VOL.drag;
+  if(!d){if(VOL.mode==='poly'&&VOL.poly.length&&e.target===renderer.domElement){const p=plSol(e);if(p)volApercu([...VOL.poly,[p.x,p.z]])}return}
+  e.stopPropagation();const p=plSol(e);if(!p)return;
+  if(d.k==='rect'){d.b=p;volApercu([[d.a.x,d.a.z],[p.x,d.a.z],[p.x,p.z],[d.a.x,p.z]],true)}
+  else if(d.k==='move'){const v=VOL.list.find(x=>x.id===d.id);if(!v)return;const dx=p.x-d.p.x,dz=p.z-d.p.z;d.p=p;v.pts=v.pts.map(q=>[q[0]+dx,q[1]+dz]);volRender();volEnvoyer(v)}},true);
+addEventListener('pointerup',e=>{if(!VOL.on||PL.on)return;const d=VOL.drag;if(!d)return;VOL.drag=null;e.stopPropagation();controls.enabled=true;
+  if(d.k==='rect'){volApercu(null);const a=d.a,b=d.b;if(Math.abs(b.x-a.x)>1.5&&Math.abs(b.z-a.z)>1.5)volCreer([[a.x,a.z],[b.x,a.z],[b.x,b.z],[a.x,b.z]]);else toast('Glissez pour tracer un rectangle')}
+  else if(d.k==='move'){const v=VOL.list.find(x=>x.id===d.id);VOL.dragId=null;if(v){v.pts=v.pts.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)]);volEnvoyer(v,true)}}
+  else if(d.k==='tap'&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<10){const p=plSol(e);if(!p)return;
+    if(VOL.poly.length>=3){const f=new THREE.Vector3(VOL.poly[0][0],groundY(),VOL.poly[0][1]).project(cam),fx=(f.x+1)/2*innerWidth,fy=(1-f.y)/2*VH();
+      if(Math.hypot(fx-e.clientX,fy-e.clientY)<26){const pts=VOL.poly;VOL.poly=[];volApercu(null);volCreer(pts);return}}
+    VOL.poly.push([p.x,p.z]);volApercu(VOL.poly)}},true);
+addEventListener('click',e=>{if(VOL.on&&VOL.mode!=='nav'&&e.target===renderer.domElement)e.stopPropagation()},true);
+addEventListener('keydown',e=>{if(!VOL.on)return;if(e.key==='Escape'){if(VOL.poly.length){VOL.poly=[];volApercu(null)}else if(!MAN.on)volOn(false)}if((e.key==='Delete'||e.key==='Backspace')&&VOL.sel&&!/input|textarea/i.test(document.activeElement.tagName))volSuppr(VOL.sel)});
+volRender();
+
+/* ---------- télécommande : un iPhone ou un iPad pilote cet écran par un QR code ---------- */
+const MQ=new URLSearchParams(location.search);
+const MAN={on:MQ.get('manette')==='1',paire:MQ.get('manette')==='1'?MQ.get('paire'):sessionStorage.getItem('mc.paire')};
+function qrOuvrir(){if(!P.api){toast('La télécommande passe par le serveur de partage, qui n’est pas encore en ligne');return}
+  if(!P.on){toast('Partagez d’abord le projet : la télécommande s’y connecte');openPanel('partage');return}
+  if(!MAN.paire){MAN.paire=Math.random().toString(36).slice(2,10);sessionStorage.setItem('mc.paire',MAN.paire)}
+  const lien=location.origin+location.pathname+'?p='+P.id+'&manette=1&paire='+MAN.paire;
+  const q=qrcode(0,'M');q.addData(lien);q.make();$('#qrimg').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true});
+  $('#qrlien').value=lien;$('#qrnb').textContent=P.meta&&P.meta.protege?'Projet protégé : la télécommande demandera le code d’accès.':'Les volumes dessinés apparaissent pour tous les participants.';$('#qrdlg').classList.add('on')}
+$('#bar [data-a="manette"]').onclick=qrOuvrir;
+$('#qrx').onclick=()=>$('#qrdlg').classList.remove('on');$('#qrdlg').onclick=e=>{if(e.target.id==='qrdlg')$('#qrdlg').classList.remove('on')};
+$('#qrcopy').onclick=()=>{navigator.clipboard?.writeText($('#qrlien').value).then(()=>toast('Lien copié'))};
+function envoyerCmd(c){if(P.ws&&P.ws.readyState===1)P.ws.send(JSON.stringify({t:'cmd',paire:MAN.paire,c}));else toast('Connexion à l’écran en cours…')}
+function execCmd(c){const t=controls.target,o=cam.position.clone().sub(t);
+  if(c.k==='orbit'){o.applyAxisAngle(new THREE.Vector3(0,1,0),(+c.d||0)*RAD);cam.position.copy(t).add(o)}
+  else if(c.k==='tilt'){const r=o.length(),ph=Math.min(Math.PI/2-.02,Math.max(.05,Math.acos(o.y/r)+(+c.d||0)*RAD)),th=Math.atan2(o.x,o.z);o.set(r*Math.sin(ph)*Math.sin(th),r*Math.cos(ph),r*Math.sin(ph)*Math.cos(th));cam.position.copy(t).add(o)}
+  else if(c.k==='zoom'){const f=+c.f||1;if(cam.isOrthographicCamera){cam.zoom=Math.max(.05,cam.zoom*f);cam.updateProjectionMatrix()}else cam.position.copy(t).add(o.multiplyScalar(1/f))}
+  else if(c.k==='vue'){const D={persp:[[1,.75,1.1],0],axo:[[1,1.15,1],1],plan:[[0,1,.0001],1]}[c.v];if(D){fly(new THREE.Vector3(...D[0]),D[1]);modeLabel({persp:'Perspective',axo:'Axonométrie',plan:'Plan'}[c.v])}}
+  else if(c.k==='recadrer')$('#fit').click();
+  else if(c.k==='vueid'){const v=views.find(x=>x.id===c.id);if(v)restoreView(v)}
+  else if(c.k==='heure'){S.env.hour=Math.max(0,Math.min(24,+c.h||12));placeSun();if(panel==='env')renderPanel()}
+  else if(c.k==='volumes'){volOn(!!c.on)}
+  controls.update();req()}
+function pilote(){const vs=typeof sortedViews==='function'?sortedViews():views;
+  $('#mpil').innerHTML=`<div class="pad"><span></span><button data-c="tilt" data-d="-8">▲</button><span></span><button data-c="orbit" data-d="-20">⟲</button><button data-c="recadrer">◎</button><button data-c="orbit" data-d="20">⟳</button><button data-c="zoom" data-f="0.8">−</button><button data-c="tilt" data-d="8">▼</button><button data-c="zoom" data-f="1.25">+</button></div>
+    <div class="row"><button data-c="vue" data-v="persp">Perspective</button><button data-c="vue" data-v="axo">Axonométrie</button><button data-c="vue" data-v="plan">Plan</button></div>
+    <div class="lab">Heure du soleil · <b id="mhl">${hhmm(S.env.hour)}</b></div><input type="range" id="mhr" min="5" max="22" step=".25" value="${S.env.hour}">
+    ${vs.length?`<div class="lab">Vues enregistrées</div><div class="row">${vs.slice(0,12).map(v=>`<button data-c="vueid" data-id="${esc(v.id)}">${esc(v.name||'Vue')}</button>`).join('')}</div>`:''}`}
+$('#mpil').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const c={k:b.dataset.c};if(b.dataset.d)c.d=+b.dataset.d;if(b.dataset.f)c.f=+b.dataset.f;if(b.dataset.v)c.v=b.dataset.v;if(b.dataset.id)c.id=b.dataset.id;envoyerCmd(c)});
+$('#mpil').addEventListener('input',e=>{if(e.target.id==='mhr'){S.env.hour=+e.target.value;$('#mhl').textContent=hhmm(S.env.hour);clearTimeout(MAN.th);MAN.th=setTimeout(()=>envoyerCmd({k:'heure',h:S.env.hour}),120)}});
+$('#mtab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#mtab button').forEach(x=>x.classList.toggle('on',x===b));document.body.classList.toggle('pilote',b.dataset.v==='pilote');if(b.dataset.v==='pilote')pilote()});
+function manetteVue(){$('#mtitre').textContent=P.meta?P.meta.titre:'';fly(new THREE.Vector3(0,1,.0001),true);modeLabel('Plan');controls.enableRotate=false;
+  controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN};controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN}}
+if(MAN.on){document.body.classList.add('manette');VOL.mode='rect';volOn(true);if(!MQ.get('p'))toast('Lien de télécommande incomplet');setTimeout(()=>{if(!P.on)manetteVue()},1500)}
 requestAnimationFrame(loop);
-window.__mc={geoOrigin,PL,empreinteProjet,CTX,controls,S,objs,views,importFiles,setCam,fly,openPanel,setTool,restoreView,saveView,cam:()=>cam,renderer,handles,P,THREE};
+window.__mc={connectWs,VOL,MAN,execCmd,geoOrigin,PL,empreinteProjet,CTX,controls,S,objs,views,importFiles,setCam,fly,openPanel,setTool,restoreView,saveView,cam:()=>cam,renderer,handles,P,THREE};
 }
 </script>
 </body>

@@ -121,7 +121,7 @@ export class Projet {
 
     if (action === '' && req.method === 'GET') {
       const anim = await this.estAnimateur(cle);
-      return json({ meta: this.publicMeta(), animateur: anim, notes: this.items('note'), chat: this.items('chat'), vues: this.items('vue'), questions: this.items('question'), presence: this.presence() });
+      return json({ meta: this.publicMeta(), animateur: anim, notes: this.items('note'), chat: this.items('chat'), vues: this.items('vue'), questions: this.items('question'), volumes: this.items('vol'), presence: this.presence() });
     }
     if (action === 'meta' && req.method === 'PATCH') {
       if (!(await this.estAnimateur(cle))) return err('Clé d’animateur requise', 403);
@@ -173,7 +173,8 @@ export class Projet {
   // Une contribution : l'auteur et l'heure sont fixés ici, jamais par le navigateur.
   async agir(m, a, anim) {
     const estAnim = m.role === 'animateur' || anim;
-    if (!estAnim && a.t !== 'vote') {
+    if (a.t === 'vol' && !this.limite('b:' + m.uid, 400, 60e3)) return { erreur: 'Trop de modifications de volumes' };
+    if (!estAnim && a.t !== 'vote' && a.t !== 'vol') {
       if (!this.limite('a:' + m.uid, 10, 30e3)) return { erreur: 'Doucement : trop de contributions d’un coup, attendez quelques secondes' };
       if ((a.t === 'note' || a.t === 'chat') && !this.limite('n:' + m.uid, 6, 60e3)) return { erreur: 'Trop de messages en une minute' };
       const txt = String(a.text || '').trim().toLowerCase();
@@ -248,9 +249,18 @@ export class Projet {
         const it = { ...v, id: 'v' + rnd(10), name: clip(v.name, 80) || 'Vue', ts: now, ...auteur };
         ecrire(it, 'vue'); out = { t: 'vue', item: it }; break;
       }
+      case 'vol': {
+        // volume esquissé en atelier (emprise + étages) : tout participant peut en dessiner ou en modifier
+        const v = a.vol || {}, pts = Array.isArray(v.pts) ? v.pts.slice(0, 64).map(p => [Number(p[0]), Number(p[1])]) : [];
+        if (pts.length < 3 || pts.some(p => !isFinite(p[0]) || !isFinite(p[1]) || Math.abs(p[0]) > 5000 || Math.abs(p[1]) > 5000)) return { erreur: 'Emprise invalide' };
+        const id = /^b[a-z0-9]{6,16}$/i.test(v.id || '') ? v.id : 'b' + rnd(10), old = charger(id);
+        const it = { id, pts: pts.map(p => [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100]), etages: Math.max(1, Math.min(80, Math.round(+v.etages || 1))), hEt: Math.max(2, Math.min(8, +v.hEt || 3)),
+          col: /^#[0-9a-f]{6}$/i.test(v.col || '') ? v.col : '#9b8cf6', nom: clip(v.nom || '', 40), ts: old ? old.ts : now, maj: now, ...(old ? { uid: old.uid, who: old.who, role: old.role } : auteur), par: m.nom };
+        ecrire(it, 'vol'); out = { t: 'vol', item: it }; break;
+      }
       case 'suppr': {
         const it = charger(a.id); if (!it) return { erreur: 'Élément introuvable' };
-        if (!peut(it)) return { erreur: 'Seul l’auteur ou l’animateur peut supprimer' };
+        if (!peut(it) && !String(a.id).startsWith('b')) return { erreur: 'Seul l’auteur ou l’animateur peut supprimer' };
         this.sql.exec('DELETE FROM items WHERE id=?', a.id); out = { t: 'suppr', id: a.id }; break;
       }
       default: return { erreur: 'Action inconnue' };
@@ -263,6 +273,7 @@ export class Projet {
     let a; try { a = JSON.parse(data); } catch (e) { return; }
     const at = ws.deserializeAttachment(); const m = at && this.membre(at.jeton); if (!m) return;
     if (a.t === 'ping') { ws.send('{"t":"pong"}'); return; }
+    if (a.t === 'cmd') { if (this.limite('cmd:' + m.uid, 40, 2e3)) this.diffuser({ t: 'cmd', paire: String(a.paire || '').slice(0, 20), c: a.c }, ws); return; }
     if (a.t === 'curseur') { this.diffuser({ t: 'curseur', uid: m.uid, nom: m.nom, p: a.p }, ws); return; }
     const r = await this.agir(m, a, m.role === 'animateur');
     if (r.erreur) ws.send(JSON.stringify({ t: 'erreur', message: r.erreur, ref: a.ref }));
