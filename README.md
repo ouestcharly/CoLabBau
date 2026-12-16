@@ -32,7 +32,8 @@ Settings > Pages > Deploy from branch > main / root.
 - Questions de l'animateur (choix multiples, note, texte), synthèse (chiffres, catégories, plus soutenus), carte de chaleur, export CSV, « Ce que nous retenons »
 - Présentation plein écran (diapositives 3D avec texte) et visite animée ; études d'ombres animées (journée, année)
 - Mesures, export PDF A3 à l'échelle en vue parallèle
-- Contexte réel : orthophoto swisstopo et bâtiments OpenStreetMap, placés par les coordonnées MN95 du fichier ou par une adresse
+- Environnement : soleil réel (lieu, date, heure, nord), contexte swisstopo 3D (terrain swissALTI3D via Mapterhorn, bâtiments swissBUILDINGS3D en 3D Tiles, orthophoto SWISSIMAGE drapée), bâtiments OSM en secours
+- Données SITG (Genève) drapées sur le terrain : parcelles, bâtiments, recensement architectural, cours d'eau, recherche dans le catalogue, attributs au clic
 - Anti-spam côté serveur : limites de débit, messages répétés refusés, champ piège à l'inscription
 
 ## Partage (serveur Cloudflare)
