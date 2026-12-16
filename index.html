@@ -1424,7 +1424,7 @@ $('#ctext').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.pr
 /* ---------- partage : projet, participants, temps réel ---------- */
 // Adresse du serveur CoLabBau quand le site est servi ailleurs (GitHub Pages) :
 // à remplir avec l'adresse du Worker, par exemple 'https://colabbau.<compte>.workers.dev/api'.
-const API_DISTANT='';
+const API_DISTANT='https://colabbau.c-bf.workers.dev/api';
 const P={on:false,api:null,id:null,cle:null,me:null,meta:null,ws:null,presence:[],anim:false};
 const myName=()=>P.on?(P.me&&P.me.nom):store.get('mc.name','');
 function setConcert(on){S.concert=on;document.body.classList.toggle('concert',on);$('#concert').classList.toggle('on',on);
