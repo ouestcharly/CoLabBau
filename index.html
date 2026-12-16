@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="CoLabBau">
+<meta name="apple-mobile-web-app-title" content="collab.Bau">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>CoLabBau</title>
-<meta name="claude:search" content="CoLabBau est une visionneuse 3D web pour la coordination et la concertation autour de projets d'architecture et d'urbanisme, dans l'esprit de Modelo. On y ouvre une maquette IFC ou GLB, on fait des coupes et des vues axonométriques, on masque des calques, on se promène, on enregistre des points de vue, on annote, on dessine et on discute. Style graphique suisse épuré, noir et blanc avec un accent rouge.">
+<title>collab.Bau</title>
+<meta name="claude:search" content="collab.Bau est une visionneuse 3D web pour la coordination et la concertation autour de projets d'architecture et d'urbanisme, dans l'esprit de Modelo. On y ouvre une maquette IFC ou GLB, on fait des coupes et des vues axonométriques, on masque des calques, on se promène, on enregistre des points de vue, on annote, on dessine et on discute. Style graphique suisse épuré, noir et blanc avec un accent rouge.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%229%22 fill=%22%235b5bf6%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -328,7 +328,7 @@ body.presenting header,body.presenting #bar,body.presenting #panel,body.presenti
 <div id="pins"></div>
 
 <header>
-  <div class="brand glass"><span class="logo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l8-5 8 5v10H4z"/><path d="M9 19v-6h6v6"/></svg></span><div><h1>CoLabBau</h1><p id="proj">Îlot de démonstration · données fictives</p></div></div>
+  <div class="brand glass"><span class="logo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l8-5 8 5v10H4z"/><path d="M9 19v-6h6v6"/></svg></span><div><h1>collab.Bau</h1><p id="proj">Îlot de démonstration · données fictives</p></div></div>
   <div class="tr"><button class="btn glass" id="compass" title="Nord · cliquer pour regarder vers le nord" aria-label="Boussole"><svg viewBox="0 0 24 24" class="i" style="transition:transform .1s"><path d="M12 3l4 9h-8z" fill="#5b5bf6" stroke="#5b5bf6"/><path d="M12 21l-4-9h8z" fill="none"/></svg></button>
     <button class="btn glass" id="fit" title="Recadrer sur la maquette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg><span>Recadrer</span></button>
     <button class="btn glass" id="concert" title="Passer en mode concertation : avis, votes et discussion en direct"><span class="sw2"><i></i></span><span>Concertation</span><b>0</b></button>
@@ -1079,11 +1079,11 @@ async function exportPdf(){
     doc.addImage(img,'JPEG',10,10,W,H);doc.setDrawColor(27,29,46);doc.setLineWidth(.3);doc.rect(10,10,W,H);
     const y0=272;doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text((P.meta&&P.meta.titre)||($('#proj').textContent||'Projet'),10,y0+6);
     doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(104,109,132);
-    doc.text([$('#mode').textContent,'Échelle '+(scale?'1:'+scale+' (A3)':'sans échelle (vue perspective)'),new Date().toLocaleDateString('fr-CH')+' · CoLabBau'],10,y0+12);
+    doc.text([$('#mode').textContent,'Échelle '+(scale?'1:'+scale+' (A3)':'sans échelle (vue perspective)'),new Date().toLocaleDateString('fr-CH')+' · collab.Bau'],10,y0+12);
     if(scale){const m=[10,20,25,50,100,200,500].find(x=>x*1000/scale>=30)||100,len=m*1000/scale;doc.setFillColor(27,29,46);doc.rect(330,y0+4,len/2,2,'F');doc.rect(330+len/2,y0+4,len/2,2);doc.setTextColor(27,29,46);doc.text('0',330,y0+11);doc.text(m/2+'',330+len/2,y0+11);doc.text(m+' m',330+len,y0+11)}
     const yaw=(()=>{const d=cam.position.clone().sub(controls.target);return Math.atan2(d.x,d.z)-S.env.north*Math.PI/180})(),cx=395,cy=y0+8;
     doc.setDrawColor(91,91,246);doc.setFillColor(91,91,246);doc.circle(cx,cy,6);const tip=[cx+Math.sin(yaw)*5,cy-Math.cos(yaw)*5];doc.triangle(tip[0],tip[1],cx+Math.cos(yaw)*2,cy+Math.sin(yaw)*2,cx-Math.cos(yaw)*2,cy-Math.sin(yaw)*2,'F');doc.setTextColor(91,91,246);doc.text('N',tip[0]-1,tip[1]-2);
-    doc.save(((P.meta&&P.meta.titre)||'colabbau').replace(/[^\w\- ]+/g,'').trim()+' - vue.pdf');
+    doc.save(((P.meta&&P.meta.titre)||'collab.Bau').replace(/[^\w\- ]+/g,'').trim()+' - vue.pdf');
   }catch(e){console.error(e);toast('Export impossible : '+e.message)}
   loading(null)}
 
@@ -1431,7 +1431,7 @@ function renderPanel(){
     h+=`<div class="msgs th">`+chat.map(m=>{const mine=P.on?(P.me&&m.uid===P.me.uid):(m.who===myName()&&!m.sample);return `<div class="row${mine?' me':''}">${avatar(m.who,m.uid)}<div class="msg${mine?' me':''}"><b>${esc(m.who)}</b><small>${esc(when(m))}</small><p>${esc(m.text)}</p>${m.view?`<button data-view="${esc(m.view)}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Voir la vue jointe</button>`:''}</div></div>`}).join('')+'</div>';
   }
   if(panel==='partage'){
-    if(!P.api)h+=`<p class="hint">Le partage passe par le serveur CoLabBau (Cloudflare). Il n’est pas encore joignable depuis cette adresse : en attendant, tout reste dans ce navigateur.</p>`;
+    if(!P.api)h+=`<p class="hint">Le partage passe par le serveur collab.Bau (Cloudflare). Il n’est pas encore joignable depuis cette adresse : en attendant, tout reste dans ce navigateur.</p>`;
     else if(!P.on){h+=`<p class="hint">Créez un projet partagé : les participants ouvrent le lien, indiquent leur nom, puis annotent, répondent et discutent en direct.</p>
       <div class="lab">Titre du projet</div><input class="field" id="pt" value="${esc(models.length?models.map(m=>m.name.replace(/\.[^.]+$/,'')).join(' + '):'Îlot de démonstration')}">
       <div class="lab">Votre nom (animateur)</div><input class="field" id="pn" value="${esc(store.get('mc.name',''))}">
@@ -1548,7 +1548,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 const standalone=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone;
 let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;showInstall()});
 function showInstall(){if(standalone||store.get('mc.install.no',false)||innerWidth>900)return;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);if(!ios&&!installEvt)return;
-  const el=$('#install');el.innerHTML=`<span class="logo">${$('.brand .logo').innerHTML}</span><div><b>Installer CoLabBau</b><small>${ios?'Touchez <svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px;vertical-align:-3px"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg> puis « Sur l’écran d’accueil » : plein écran, comme une appli.':'En plein écran, comme une appli, depuis votre écran d’accueil.'}</small></div>${ios?'':'<button id="instok">Installer</button>'}<button id="instno" aria-label="Plus tard">×</button>`;
+  const el=$('#install');el.innerHTML=`<span class="logo">${$('.brand .logo').innerHTML}</span><div><b>Installer collab.Bau</b><small>${ios?'Touchez <svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px;vertical-align:-3px"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg> puis « Sur l’écran d’accueil » : plein écran, comme une appli.':'En plein écran, comme une appli, depuis votre écran d’accueil.'}</small></div>${ios?'':'<button id="instok">Installer</button>'}<button id="instno" aria-label="Plus tard">×</button>`;
   el.classList.add('on');$('#instno').onclick=()=>{el.classList.remove('on');store.set('mc.install.no',true)};
   const ok=$('#instok');if(ok)ok.onclick=async()=>{el.classList.remove('on');installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null}}
 setTimeout(showInstall,4000);

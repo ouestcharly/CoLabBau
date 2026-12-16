@@ -1,6 +1,6 @@
 {
-  "name": "CoLabBau",
-  "short_name": "CoLabBau",
+  "name": "collab.Bau",
+  "short_name": "collab.Bau",
   "description": "Maquettes 3D, coupes et concertation",
   "start_url": "./",
   "scope": "./",

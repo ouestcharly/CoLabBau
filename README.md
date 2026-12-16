@@ -1,4 +1,4 @@
-# CoLabBau
+# collab.Bau
 
 Co-construire la ville : visionneuse 3D web pour la coordination et la concertation (architecture, urbanisme).
 Prototype, étape 1 : tout tourne dans le navigateur, sans serveur.
