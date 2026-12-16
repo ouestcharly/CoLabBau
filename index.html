@@ -290,6 +290,13 @@ body.vol-on #volbar{display:flex}body.vol-on.panel-on:not(.manette) #volbar{disp
 #vsignes button{pointer-events:auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 4px 14px -4px rgba(0,0,0,.45);transform:translate(-50%,-125%);margin:0 -2px}
 #vsignes svg{width:20px;height:20px;stroke:#fff;stroke-width:3.2;stroke-linecap:round;fill:none}#vsignes [data-s=plus]{background:#12b886;order:2;transform:translate(-10%,-125%)}#vsignes [data-s=moins]{background:#f03e3e;transform:translate(-90%,-125%)}
 #mgrille,#mechelle{display:none}
+.tsurf{width:100%;border-collapse:collapse;font-size:12.5px}.tsurf th{text-align:right;color:var(--mute);font-weight:500;padding:4px 4px;border-bottom:1px solid var(--line)}.tsurf th:first-child,.tsurf td:first-child{text-align:left}.tsurf td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}.tsurf tr{cursor:pointer}.tsurf tr:hover td{background:var(--surface-2)}.tsurf i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+#vcube{display:none}body.manette #vcube{display:flex;flex-direction:column;align-items:center;gap:6px;position:fixed;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));z-index:6}
+.vcs{width:86px;height:86px;perspective:300px;display:grid;place-items:center;touch-action:none;cursor:grab}.vcc{position:relative;width:52px;height:52px;transform-style:preserve-3d}
+.vcc .f{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;font-weight:700;letter-spacing:.02em;color:#3b3f55;background:rgba(255,255,255,.92);border:1.5px solid #9aa0b8;border-radius:6px;backface-visibility:hidden;cursor:pointer;user-select:none}
+.vcc .f:hover{background:#e9e7ff;color:#4b3fd6}.vcc .fh{transform:rotateX(90deg) translateZ(26px)}.vcc .fb{transform:rotateX(-90deg) translateZ(26px)}.vcc .fs{transform:translateZ(26px)}.vcc .fn{transform:rotateY(180deg) translateZ(26px)}.vcc .fe{transform:rotateY(90deg) translateZ(26px)}.vcc .fo{transform:rotateY(-90deg) translateZ(26px)}
+#vcube>button{height:30px;min-width:64px;padding:0 10px;border-radius:10px;background:rgba(255,255,255,.92);box-shadow:0 2px 10px -4px rgba(0,0,0,.3);font-weight:600;font-size:12.5px}
+body.nuit .vcc .f,body.nuit #vcube>button{background:rgba(40,45,55,.9);color:#dfe5ef;border-color:#5d6578}
 body.manette #mechelle{display:flex;position:fixed;left:14px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);align-items:center;gap:7px;z-index:6;font-size:12.5px;font-weight:600;color:#55596b;background:rgba(255,255,255,.85);padding:5px 9px;border-radius:10px;box-shadow:0 2px 10px -4px rgba(0,0,0,.25)}
 #mechelle i{display:block;width:16px;height:16px;border:1.5px solid #7a7f95;border-radius:2px}
 #mtop,#mpil,#vbhead,#mtab2{display:none}
@@ -414,6 +421,7 @@ body.presenting header,body.presenting #bar,body.presenting #panel,body.presenti
   <span class="sep"></span><button data-t="walk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="4" r="1.8"/><path d="M9 21l2.2-6.2M11.2 14.8l2.8 2.7V21M8 11.5l3-3.3 3.3.8 2 3"/><path d="M11 8.2l.2 6.6"/></svg><span class="lb">Promenade</span></button>
   <button data-t="mesure"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span class="lb">Mesure</span></button>
   <button data-a="vol"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l6-3 6 3v11"/><path d="M16 12l4-2v10"/><path d="M4 20h16M8 12h4M8 16h4"/></svg><span class="lb">Volumes</span></button>
+  <button data-p="surf"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5V20"/></svg><span class="lb">Surfaces</span></button>
   <button data-a="manette"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/><path d="M9 8l3-2 3 2v5H9z"/></svg><span class="lb">Manette</span></button>
   <button data-a="pres"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span class="lb">Présenter</span></button>
   <button data-t="note" class="c-only"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="lb">Note</span></button>
@@ -437,6 +445,7 @@ body.presenting header,body.presenting #bar,body.presenting #panel,body.presenti
 <div id="mtop" class="glass"><div><b>Télécommande</b><small id="mtitre"></small></div><span id="mdot"></span><div class="seg" id="mtab"><button data-v="dessin" class="on">Dessiner</button><button data-v="pilote">Piloter l’écran</button></div></div>
 <div id="mpil" class="glass"></div>
 <canvas id="mgrille"></canvas><div id="mechelle"><i></i><span></span></div>
+<div id="vcube"><div class="vcs"><div class="vcc"><div class="f fh" data-f="haut">Dessus</div><div class="f fs" data-f="s">Sud</div><div class="f fn" data-f="n">Nord</div><div class="f fe" data-f="e">Est</div><div class="f fo" data-f="o">Ouest</div><div class="f fb">·</div></div></div><button id="vc3d">3D</button><button id="vcplan">Plan</button></div>
 <div id="vsignes"><button data-s="moins" aria-label="Retirer un étage"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button data-s="plus" aria-label="Ajouter un étage"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>
 <div id="qrdlg"><div class="qrc glass"><button id="qrx" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Télécommande</h3><p>Scannez ce code avec un iPhone ou un iPad pour dessiner des volumes et piloter cet écran.</p><div id="qrimg"></div><div class="copy"><input class="field" id="qrlien" readonly><button class="chipb" id="qrcopy">Copier</button></div><p class="hint" id="qrnb"></p></div></div>
 <div id="plbar" class="glass"><span>Placement en cours</span><button id="plbre">Réglages</button><button id="plbno">Annuler</button><button id="plbok" class="save">Valider</button></div>
@@ -1569,6 +1578,9 @@ function synthese(){
   h+=isAnim()?`<textarea class="field" id="retour" rows="5" style="padding:10px;resize:vertical" placeholder="Ex. : Merci pour vos 48 avis. Nous retenons l’arcade sur la place et nous réduisons l’aile est d’un étage.">${esc((P.meta&&P.meta.retour)||store.get('mc.retour',''))}</textarea><button class="full red" id="retsave">Publier le retour</button>`:`<p class="hint">${P.meta&&P.meta.retour?esc(P.meta.retour):'Le retour de l’équipe sera publié ici à la fin de la concertation.'}</p>`;
   return h}
 function synText(){return `Synthèse de la concertation – ${P.meta?P.meta.titre:'projet'}\n${notes.length} avis\n`+Object.entries(CATS).map(([k,[l]])=>`${l} : ${notes.filter(n=>n.cat===k).length}`).join('\n')+'\n\nLes plus soutenus :\n'+notes.slice().sort((a,b)=>(ups(b)-downs(b))-(ups(a)-downs(a))).slice(0,5).map(n=>`(+${ups(n)} / -${downs(n)}) ${n.text}`).join('\n')}
+function surfCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',vs=VOL.list.filter(v=>v.k==='vol'||!v.k);
+  const rows=[['n°','usage','niveaux','hauteur étage (m)','hauteur (m)','surface au sol (m²)','surface de plancher (m²)','volume (m³)','auteur']].concat(vs.map((v,i)=>{const a=volAire(v);return[i+1,(USAGES[v.usage]||USAGES.autre)[0],v.etages,v.hEt,+(v.etages*v.hEt).toFixed(2),Math.round(a),Math.round(a*v.etages),Math.round(a*v.etages*v.hEt),v.who||v.par||'']}));
+  const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='surfaces-volumes.csv';document.body.appendChild(a);a.click();a.remove()}
 function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=[['n°','auteur','date','catégorie','avis','statut','pour','contre','réponses','texte']].concat(notes.map((n,i)=>[i+1,n.who,when(n),(CATS[n.cat]||CATS.remarque)[0],AVIS[n.avis]||'',STATUTS[n.statut]||'',ups(n),downs(n),n.rep.length,n.text]));
   const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='avis-concertation.csv';document.body.appendChild(a);a.click();a.remove()}
@@ -1659,7 +1671,7 @@ function compass(){const c=$('#compass');if(!c)return;let yaw;
 
 /* ---------- panneaux ---------- */
 let panel=null;
-const TITLES={vues:'Vues',coupe:'Coupe',style:'Style graphique',env:'Soleil et ombres',ctx:'Contexte réel',calques:'Calques',notes:'Concertation',tchat:'Tchat',partage:'Partager le projet'};
+const TITLES={vues:'Vues',coupe:'Coupe',style:'Style graphique',env:'Soleil et ombres',ctx:'Contexte réel',calques:'Calques',notes:'Concertation',tchat:'Tchat',partage:'Partager le projet',surf:'Surfaces du projet'};
 function openPanel(p){panel=p;$('#panel').classList.add('on');setTimeout(decaleVue,30);document.body.classList.add('panel-on');$('#ptitle').textContent=TITLES[p];const db=$(`#bar [data-p="${p}"] .dot`);if(db)db.remove();renderPanel();syncBar()}
 /* téléphone : la maquette se recentre dans la partie visible au-dessus du panneau */
 const mobile=()=>innerWidth<=600;
@@ -1737,6 +1749,13 @@ function renderPanel(){
     h+=`<label class="sw"><input type="checkbox" id="sh" ${S.shadows?'checked':''}> Ombres portées</label>`;
   }
 
+  if(panel==='surf'){const vs=VOL.list.filter(v=>v.k==='vol'||!v.k),dm=demolis(),na=VOL.list.filter(v=>v.k==='arbre').length;
+    if(!vs.length&&!dm.length&&!na)h+=`<p class="hint">Aucun volume pour l’instant. Dessinez-en avec l’outil Volumes ou depuis la manette : les surfaces s’affichent ici en direct.</p><button class="full" data-a2="vol">Dessiner des volumes</button>`;
+    else{h+=`<table class="tsurf"><thead><tr><th>Volume</th><th>Niv.</th><th>Sol</th><th>Plancher</th><th>m³</th></tr></thead><tbody>${vs.map((v,i)=>{const a=volAire(v);return`<tr data-vsel="${v.id}"><td><i style="background:${(USAGES[v.usage]||USAGES.autre)[1]}"></i>${i+1} · ${esc((USAGES[v.usage]||USAGES.autre)[0])}</td><td>${v.etages===1?'R':'R+'+(v.etages-1)}</td><td>${m2(a)}</td><td>${m2(a*v.etages)}</td><td>${m2(a*v.etages*v.hEt)}</td></tr>`}).join('')}</tbody></table>`;
+      h+=`<div class="lab">Par usage</div>${bilan()||'<p class="hint">—</p>'}`;
+      if(dm.length)h+=`<p class="hint" style="margin-top:8px">Existant retiré : ${dm.filter(d=>d.cat==='bat').length} bâtiment(s), ${dm.filter(d=>d.cat==='arbre').length} arbre(s).</p>`;
+      h+=`<div class="two" style="margin-top:12px"><button class="full" id="surfcsv">Exporter en CSV</button><button class="full" id="surfdc">${S.dc?'Couleurs d’usage':'Démolition / construction'}</button></div><p class="hint" style="margin-top:6px">Mis à jour en direct, y compris pour les volumes dessinés depuis la manette.</p>`}
+  }
   if(panel==='calques'){
     const src=S.group==='cat'?cats:lvls,hid=S.hidden[S.group];
     const count=k=>objs.filter(o=>(S.group==='cat'?o.cat:o.lvl)===k).length;
@@ -1816,6 +1835,10 @@ $('#pbody').addEventListener('click',e=>{
   if(t.dataset.slrm){e.preventDefault();sitgRemove(t.dataset.slrm);return}
   if(t.id==='sitggo'){const q=$('#sitgq').value.trim();if(q)sitgSearch(q).then(rs=>{$('#sitgres').innerHTML=rs.length?rs.map(x=>`<button class="addr" data-sitg="${esc(x)}" data-sl="${esc(x.replace(/^Hosted\//,'').replace(/_/g,' ').toLowerCase())}">${esc(x)}</button>`).join(''):'<p class="hint">Aucune couche.</p>'})}
   if(t.id==='ctx3d')loadContext({terrain:true,ortho:true,sb:true});if(t.id==='ctxortho')loadContext({ortho:true});if(t.id==='ctxosm')loadContext({terrain:true,ortho:true,osm:true});
+  if(t.id==='surfcsv'){surfCsv();return}
+  if(t.id==='surfdc'){S.dc=!S.dc;applyStyle();fantomes();volRender();renderPanel();return}
+  if(t.dataset.a2==='vol'){closePanel();volOn(true);return}
+  if(t.closest('[data-vsel]')){VOL.sel=t.closest('[data-vsel]').dataset.vsel;if(!VOL.on)volOn(true);VOL.mode='push';volRender();volUI();return}
   if(t.dataset.fond){setFond(t.dataset.fond);return}
   if(t.dataset.fsitg){setFond('sitg:'+t.dataset.fsitg);return}
   if(t.id==='wmsgo'){const u=$('#wmsurl').value.trim();if(!u)return;$('#wmsres').innerHTML='<p class="hint">Lecture du flux…</p>';
@@ -1901,7 +1924,7 @@ function loop(t){
     cam.position.lerpVectors(tw.p0,tw.p1,e);controls.target.lerpVectors(tw.t0,tw.t1,e);cam.zoom=tw.z0+(tw.z1-tw.z0)*e;cam.updateProjectionMatrix();if(k>=1)tw=null;dirty=true}
   presTick(t);animTick(t);
   if(S.tool==='walk'){if(walkStep(dt))dirty=true}else if(!(PR.on&&PR.play))controls.update();
-  if(dirty){compass();if(VOL.ancre)placeSignes();if(MAN.on)grille();renderer.render(scene,cam);if(gLine.visible||heatG.children.length||gscene.userData.extra||PL.mk.length||VOL.apercu||MES_APERCU()){sizeHandles();const cp=renderer.clippingPlanes;renderer.clippingPlanes=[];renderer.autoClear=false;renderer.render(gscene,cam);renderer.autoClear=true;renderer.clippingPlanes=cp}drawPins();dirty=false}
+  if(dirty){compass();if(VOL.ancre)placeSignes();if(MAN.on){grille();cubeSuit()}renderer.render(scene,cam);if(gLine.visible||heatG.children.length||gscene.userData.extra||PL.mk.length||VOL.apercu||MES_APERCU()){sizeHandles();const cp=renderer.clippingPlanes;renderer.clippingPlanes=[];renderer.autoClear=false;renderer.render(gscene,cam);renderer.autoClear=true;renderer.clippingPlanes=cp}drawPins();dirty=false}
   requestAnimationFrame(loop);
 }
 new MutationObserver(()=>applyStyle()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
@@ -1953,7 +1976,7 @@ function volRender(){for(const c of [...VOL.g.children]){VOL.g.remove(c);c.trave
     const fl=[];for(let k=1;k<v.etages;k++){const y=y0+k*v.hEt;for(let i=0;i<v.pts.length;i++){const a=v.pts[i],b=v.pts[(i+1)%v.pts.length];fl.push(a[0],y,a[1],b[0],y,b[1])}}
     if(fl.length){const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(fl,3));grp.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x3d3a52,transparent:true,opacity:.5})))}
     VOL.g.add(grp)}
-  volPoignees();req()}
+  volPoignees();req();if(panel==='surf'){clearTimeout(VOL.tp);VOL.tp=setTimeout(renderPanel,250)}}
 /* petits + vert et − rouge au-dessus du volume choisi : un étage de plus ou de moins */
 function volPoignees(){const v=VOL.on&&VOL.list.find(x=>x.id===VOL.sel);if(!v||v.k==='arbre'){VOL.ancre=null;$('#vsignes').classList.remove('on');return}
   const c=volCentre(v);VOL.ancre=new THREE.Vector3(c[0],volBase(v)+v.etages*v.hEt,c[1]);$('#vsignes').classList.add('on');placeSignes()}
@@ -2098,7 +2121,7 @@ $('#mtab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 const GR={g:null,cle:''};
 function grille(){const w=innerWidth,h=VH(),y0=groundY(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),-y0),pts=[];
   for(const [sx,sy] of [[0,0],[w,0],[0,h],[w,h],[w/2,h/2]]){ndc.set(sx/w*2-1,-(sy/h)*2+1);ray.setFromCamera(ndc,cam);const p=new THREE.Vector3();if(ray.ray.intersectPlane(pl,p))pts.push(p)}
-  if(pts.length<5)return;let mnx=Math.min(...pts.map(p=>p.x)),mxx=Math.max(...pts.map(p=>p.x)),mnz=Math.min(...pts.map(p=>p.z)),mxz=Math.max(...pts.map(p=>p.z));
+  if(pts.length<5){const t=controls.target,d=Math.max(30,cam.position.distanceTo(t)*2);pts.length=0;pts.push(new THREE.Vector3(t.x-d,0,t.z-d),new THREE.Vector3(t.x+d,0,t.z+d),new THREE.Vector3(t.x,0,t.z),new THREE.Vector3(t.x-d,0,t.z+d),new THREE.Vector3(t.x+d,0,t.z-d))}let mnx=Math.min(...pts.map(p=>p.x)),mxx=Math.max(...pts.map(p=>p.x)),mnz=Math.min(...pts.map(p=>p.z)),mxz=Math.max(...pts.map(p=>p.z));
   const larg=Math.min(mxx-mnx,mxz-mnz)||1,ppm=Math.min(w,h)/larg;let pas=1;for(const s2 of [1,2,5,10,20,50,100,200,500,1000]){pas=s2;if(s2*ppm>=18)break}
   const m=pas*10;mnx=Math.floor((mnx-(mxx-mnx)*.5)/m)*m;mxx=Math.ceil((mxx+(mxx-mnx)*.5)/m)*m;mnz=Math.floor((mnz-(mxz-mnz)*.5)/m)*m;mxz=Math.ceil((mxz+(mxz-mnz)*.5)/m)*m;
   const e=$('#mechelle');e.querySelector('i').style.width=e.querySelector('i').style.height=Math.max(8,Math.min(40,pas*ppm))+'px';e.querySelector('span').textContent='1 carreau = '+(pas>=1000?pas/1000+' km':pas+' m');
@@ -2114,9 +2137,23 @@ function grille(){const w=innerWidth,h=VH(),y0=groundY(),pl=new THREE.Plane(new 
 /* la maquette reste visible en plan, très atténuée, pour ne pas gêner le dessin */
 window.__manFade=()=>{if(!MAN.on)return;for(const o of objs){const ctx=CTX.objs.includes(o),op=!ctx?.3:/^Terrain/.test(o.cat)?.55:.42;for(const m of [o.front,o.sf].filter(Boolean)){let mt=m.material;if(!mt)continue;if(!(Array.isArray(mt)?mt[0]:mt).userData.fade){m.material=mt=Array.isArray(mt)?mt.map(q=>{const c=q.clone();c.userData.fade=1;return c}):Object.assign(mt.clone(),{});(Array.isArray(mt)?mt:[mt]).forEach(q=>q.userData.fade=1)}(Array.isArray(mt)?mt:[mt]).forEach(q=>{q.transparent=true;q.opacity=op;q.depthWrite=false})}o.noBack=true;if(o.back)o.back.visible=false;if(o.edges&&!o.edges.userData.fade){o.edges.userData.fade=1;o.edges.material=o.edges.material.clone();o.edges.material.transparent=true;o.edges.material.opacity=.25}}
   renderer.shadowMap.enabled=false;scene.traverse(l=>{if(l.isLight&&l.castShadow)l.castShadow=false});req()};
+/* cube de vue de la manette : suit la caméra ; un clic sur une face oriente la vue, glisser le cube fait tourner la maquette */
+function vueMode(plan){MAN.plan=plan;controls.enableRotate=!plan;controls.touches={ONE:plan?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};controls.mouseButtons={LEFT:plan?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN}}
+function cubeSuit(){const o=cam.position.clone().sub(controls.target),r=o.length()||1,el=Math.asin(Math.max(-1,Math.min(1,o.y/r)))/RAD,az=Math.atan2(o.x,o.z)/RAD;
+  $('.vcc').style.transform=`rotateX(${-el}deg) rotateY(${-az}deg)`}
+function orienter(f){const D={haut:[[0,1,.0001],true],s:[[0,.0001,1],true],n:[[0,.0001,-1],true],e:[[1,.0001,0],true],o:[[-1,.0001,0],true]}[f];if(!D)return;
+  fly(new THREE.Vector3(...D[0]),D[1]);vueMode(f==='haut');modeLabel(f==='haut'?'Plan':'Façade '+{s:'sud',n:'nord',e:'est',o:'ouest'}[f]);GR.cle=''}
+$('.vcc').addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f&&!MAN.cubeGlisse)orienter(f.dataset.f)});
+$('#vc3d').onclick=()=>{const o=cam.position.clone().sub(controls.target);let az=Math.atan2(o.x,o.z);if(Math.abs(o.y)/(o.length()||1)>.98)az=Math.PI/4;fly(new THREE.Vector3(Math.sin(az),.75,Math.cos(az)),false);vueMode(false);modeLabel('Perspective');GR.cle=''};
+$('#vcplan').onclick=()=>orienter('haut');
+{let g=null;const z=$('.vcs');z.addEventListener('pointerdown',e=>{g={x:e.clientX,y:e.clientY,m:false};MAN.cubeGlisse=false;e.stopPropagation()});
+  z.addEventListener('pointermove',e=>{if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(!g.m&&Math.hypot(dx,dy)<4)return;g.m=true;MAN.cubeGlisse=true;z.setPointerCapture?.(e.pointerId);g.x=e.clientX;g.y=e.clientY;
+    if(MAN.plan){vueMode(false);if(cam.isOrthographicCamera){$('#vc3d').click();return}}
+    const t=controls.target,o=cam.position.clone().sub(t);o.applyAxisAngle(new THREE.Vector3(0,1,0),-dx*.012);const r=o.length(),ph=Math.min(Math.PI/2-.02,Math.max(.03,Math.acos(o.y/r)-dy*.012)),th=Math.atan2(o.x,o.z);
+    o.set(r*Math.sin(ph)*Math.sin(th),r*Math.cos(ph),r*Math.sin(ph)*Math.cos(th));cam.position.copy(t).add(o);controls.update();GR.cle='';req()});
+  z.addEventListener('pointerup',()=>{g=null;setTimeout(()=>MAN.cubeGlisse=false,50)})}
 function manetteContexte(){const c=S.env.ctx;if(!c||!c.what||CTX.objs.length||CTX.busy)return;CTX.radius=c.r||CTX.radius;toast('Chargement du contexte de l’écran…');loadContext(c.what)}
-function manetteVue(){window.__manFade();$('#mtitre').textContent=P.meta?P.meta.titre:'';fly(new THREE.Vector3(0,1,.0001),true);modeLabel('Plan');controls.enableRotate=false;
-  controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN};controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN}}
+function manetteVue(){window.__manFade();$('#mtitre').textContent=P.meta?P.meta.titre:'';fly(new THREE.Vector3(0,1,.0001),true);modeLabel('Plan');vueMode(true)}
 $('#vbnuit').onclick=()=>{S.nuit=!S.nuit;store.set('mc.nuit',S.nuit);sceneBg();GR.cle='';req()};
 $('#vbplie').onclick=()=>{document.body.classList.toggle('replie');setTimeout(()=>{resize();req()},280)};
 $('#mtab2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#mtab2 button').forEach(x=>x.classList.toggle('on',x===b));document.body.classList.toggle('pilote',b.dataset.v==='pilote');document.body.classList.remove('replie');if(b.dataset.v==='pilote')pilote()});
