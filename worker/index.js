@@ -251,11 +251,11 @@ export class Projet {
       }
       case 'vol': {
         // volume esquissé en atelier (emprise + étages) : tout participant peut en dessiner ou en modifier
-        const v = a.vol || {}, pts = Array.isArray(v.pts) ? v.pts.slice(0, 64).map(p => [Number(p[0]), Number(p[1])]) : [];
-        if (pts.length < 3 || pts.some(p => !isFinite(p[0]) || !isFinite(p[1]) || Math.abs(p[0]) > 5000 || Math.abs(p[1]) > 5000)) return { erreur: 'Emprise invalide' };
+        const v = a.vol || {}, pts = Array.isArray(v.pts) ? v.pts.slice(0, 64).map(p => [Number(p[0]), Number(p[1])]) : [], arbre = v.k === 'arbre';
+        if (pts.length < (arbre ? 1 : 3) || pts.some(p => !isFinite(p[0]) || !isFinite(p[1]) || Math.abs(p[0]) > 5000 || Math.abs(p[1]) > 5000)) return { erreur: 'Emprise invalide' };
         const id = /^b[a-z0-9]{6,16}$/i.test(v.id || '') ? v.id : 'b' + rnd(10), old = charger(id);
         const it = { id, pts: pts.map(p => [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100]), etages: Math.max(1, Math.min(80, Math.round(+v.etages || 1))), hEt: Math.max(2, Math.min(8, +v.hEt || 3)),
-          col: /^#[0-9a-f]{6}$/i.test(v.col || '') ? v.col : '#9b8cf6', nom: clip(v.nom || '', 40), ts: old ? old.ts : now, maj: now, ...(old ? { uid: old.uid, who: old.who, role: old.role } : auteur), par: m.nom };
+          col: /^#[0-9a-f]{6}$/i.test(v.col || '') ? v.col : '#9b8cf6', nom: clip(v.nom || '', 40), k: arbre ? 'arbre' : 'vol', usage: ['logement', 'activites', 'commerce', 'bureaux', 'equipement', 'mixte', 'autre'].includes(v.usage) ? v.usage : 'autre', h: Math.max(3, Math.min(40, +v.h || 10)), ts: old ? old.ts : now, maj: now, ...(old ? { uid: old.uid, who: old.who, role: old.role } : auteur), par: m.nom };
         ecrire(it, 'vol'); out = { t: 'vol', item: it }; break;
       }
       case 'suppr': {
