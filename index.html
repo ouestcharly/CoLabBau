@@ -1110,8 +1110,32 @@ async function loadFond(o){const R=CTX.radius,k=S.env.fond||'ortho',px=Math.min(
       await Promise.all([...Array(tot)].map(async(_,i)=>{const col=c0+i%(c1-c0+1),row=r0+Math.floor(i/(c1-c0+1));
         const im=await img(`https://wmts.geo.admin.ch/1.0.0/${F.l}/default/${tm}/2056/${z}/${col}/${row}.${F.f}`);loading(F.t+'… '+(++n)+' / '+tot);
         if(im){ok++;cx.drawImage(im,(X0+col*ts-W)*sc,(N-(Y0-row*ts))*sc,ts*sc+.5,ts*sc+.5)}}))}
+    const IG=FONDS_IGN[k];if(IG){const vide=pixelsVides(cx,px);if(!ok||vide>.02){try{await fondIgn(cx,o,R,px,IG,!ok||vide>.97)}catch(e){if(!ok)throw e}ok=1}}
     if(!ok)throw new Error(F.t+' indisponible ici')}
   const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;return{tex}}
+/* France : Géoplateforme IGN (Licence Ouverte), tuiles Web Mercator recalées sur le carré MN95 du contexte par une transformation affine */
+const FONDS_IGN={ortho:{l:'ORTHOIMAGERY.ORTHOPHOTOS',f:'image/jpeg',z:19},cadastre:{l:'CADASTRALPARCELS.PARCELLAIRE_EXPRESS',f:'image/png',z:19,st:'PCI vecteur'},cn:{l:'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2',f:'image/png',z:18},cngris:{l:'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2',f:'image/png',z:18}};
+function pixelsVides(cx,px){const d=cx.getImageData(0,0,px,px).data;let v=0,n=0;for(let i=0;i<d.length;i+=4*97){n++;if((d[i]===243&&d[i+1]===242&&d[i+2]===238)||(d[i]>250&&d[i+1]>250&&d[i+2]>250))v++}return v/n}
+function versMerc(E,N,z){const [la,lo]=lv95ToWgs(E,N),l=la*RAD,s=256*2**z;return[(lo+180)/360*s,(1-Math.log(Math.tan(l)+1/Math.cos(l))/Math.PI)/2*s]}
+async function fondIgn(cx,o,R,px,IG,tout){let z=IG.z;const W=o.E0-R,E=o.E0+R,S0=o.N0-R,Nn=o.N0+R;
+  let a,b,c,mx0,mx1,my0,my1;for(;;){a=versMerc(W,Nn,z);b=versMerc(E,Nn,z);c=versMerc(W,S0,z);const d=versMerc(E,S0,z);
+    mx0=Math.floor(Math.min(a[0],c[0])/256);mx1=Math.floor(Math.max(b[0],d[0])/256);my0=Math.floor(Math.min(a[1],b[1])/256);my1=Math.floor(Math.max(c[1],d[1])/256);
+    if((mx1-mx0+1)*(my1-my0+1)<=196||z<=14)break;z--}
+  const cv2=document.createElement('canvas');cv2.width=cv2.height=px;const c2=cv2.getContext('2d');
+  // affine : pixel Web Mercator -> pixel du carré (coin NO = 0,0 ; coin NE = px,0 ; coin SO = 0,px)
+  const ux=[b[0]-a[0],b[1]-a[1]],uy=[c[0]-a[0],c[1]-a[1]],det=ux[0]*uy[1]-ux[1]*uy[0];
+  const A=px*uy[1]/det,B=-px*ux[1]/det,C=-px*uy[0]/det,D=px*ux[0]/det;c2.setTransform(A,B,C,D,-(A*a[0]+C*a[1]),-(B*a[0]+D*a[1]));
+  const img=u=>new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=u});
+  let n=0,ok=0;const tot=(mx1-mx0+1)*(my1-my0+1);
+  await Promise.all([...Array(tot)].map(async(_,i)=>{const X=mx0+i%(mx1-mx0+1),Y=my0+Math.floor(i/(mx1-mx0+1));
+    const im=await img(`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${IG.l}&STYLE=${encodeURIComponent(IG.st||'normal')}&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${Y}&TILECOL=${X}&FORMAT=${encodeURIComponent(IG.f)}`);
+    loading('Fond IGN (France)… '+(++n)+' / '+tot);if(im){ok++;c2.drawImage(im,X*256-.3,Y*256-.3,256.6,256.6)}}));
+  if(!ok)throw new Error('fond IGN indisponible');
+  if(tout){cx.drawImage(cv2,0,0);return}
+  // frontière : on garde swisstopo là où il a de l'image, l'IGN ailleurs
+  const d1=cx.getImageData(0,0,px,px),d2=c2.getImageData(0,0,px,px).data,q=d1.data;
+  for(let i=0;i<q.length;i+=4){if((q[i]===243&&q[i+1]===242&&q[i+2]===238)||(q[i]>250&&q[i+1]>250&&q[i+2]>250)){if(d2[i+3]>0){q[i]=d2[i];q[i+1]=d2[i+1];q[i+2]=d2[i+2]}}}
+  cx.putImageData(d1,0,0)}
 async function setFond(k){S.env.fond=k;if(P.on)api('/meta',{method:'PATCH',json:{env:S.env}}).catch(()=>{});if(!CTX.ground||!CTX.o){renderPanel();return}
   try{const f=await loadFond(CTX.o),g=CTX.ground;if(g.mat0&&g.mat0.map)g.mat0.map.dispose();if(!g.mat0)g.mat0=new THREE.MeshLambertMaterial({map:f.tex});else{g.mat0.map=f.tex;g.mat0.needsUpdate=true}
     if(!ST().tex)S.style='blancortho';applyStyle();toast('Fond : '+fondNom(k))}catch(e){toast(e.message)}loading(null);renderPanel();req()}
@@ -1352,6 +1376,25 @@ async function loadOsm(o){const R=CTX.radius,[s,w]=lv95ToWgs(o.E0-R,o.N0-R),[n,e
     const base=CTX.dem?CTX.dem(c.x+o.E0,c.y+o.N0)-CTX.hRef:y0;
     try{const g=new THREE.ExtrudeGeometry(new THREE.Shape(pts),{depth:h+2,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,base-2,0);const gn=g.toNonIndexed(),f2=decoupeCarre(gn.attributes.position.array,R-.15);if(!f2.length)continue;const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.BufferAttribute(f2,3));g2.computeVertexNormals();geos.push(g2)}catch(e){}}
   if(!geos.length)return 0;ctxObj(merge(geos),'Bâtiments (OSM)','#c9c6be');return geos.length}
+/* bâtiments BD TOPO de l'IGN (France) : emprise et hauteur, posés sur le relief au point le plus bas */
+const enFranceZone=o=>{const [la,lo]=lv95ToWgs(o.E0,o.N0);return la>41&&la<51.3&&lo>-5.5&&lo<9.7};
+async function loadIgn(o){const R=CTX.radius,z=0,m=(E,N)=>{const [la,lo]=lv95ToWgs(E,N),l=la*RAD;return[lo*RAD*6378137,Math.log(Math.tan(Math.PI/4+l/2))*6378137]};
+  const cs=[m(o.E0-R,o.N0-R),m(o.E0+R,o.N0-R),m(o.E0-R,o.N0+R),m(o.E0+R,o.N0+R)],bb=[Math.min(...cs.map(c=>c[0])),Math.min(...cs.map(c=>c[1])),Math.max(...cs.map(c=>c[0])),Math.max(...cs.map(c=>c[1]))];
+  loading('Bâtiments IGN (France)…');let d=null,err='';
+  for(const tn of ['BDTOPO_V3:batiment','bd_topo:batiment']){try{const r=await fetch(`https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=${tn}&OUTPUTFORMAT=application/json&SRSNAME=EPSG:3857&COUNT=5000&BBOX=${bb.join(',')},EPSG:3857`);
+      if(r.ok){const j=await r.json();if(j&&j.features){d=j;break}}else err='HTTP '+r.status}catch(e){err=e.message}}
+  if(!d)throw new Error('l’IGN ne répond pas'+(err?' ('+err+')':''));
+  const toL=c=>{const lon=c[0]/6378137/RAD,lat=(2*Math.atan(Math.exp(c[1]/6378137))-Math.PI/2)/RAD,[E,N]=wgsToLv95(lat,lon);return new THREE.Vector2(E-o.E0,N-o.N0)};
+  const emp=empreinteProjet(),y0=groundY()-.03,geos=[];
+  for(const f of d.features){const g=f.geometry;if(!g)continue;const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];const pr=f.properties||{};
+    const h=+pr.hauteur||(+pr.nombre_d_etages?pr.nombre_d_etages*3+1:0)||7;
+    for(const pg of polys){const pts=pg[0].map(toL);if(pts.length<4)continue;pts.pop();
+      const c=pts.reduce((a,p)=>a.add(p),new THREE.Vector2()).multiplyScalar(1/pts.length);if(Math.abs(c.x)>R+20||Math.abs(c.y)>R+20)continue;
+      if(inPatch(c.x,-c.y))continue;if(emp){let touche=emp(c.x,-c.y);for(let k=0;k<pts.length&&!touche;k++){const p1=pts[k];touche=emp(p1.x*.7+c.x*.3,-(p1.y*.7+c.y*.3))}if(touche)continue}
+      let base=y0;if(CTX.dem){base=1e9;for(const p of pts)base=Math.min(base,CTX.dem(p.x+o.E0,p.y+o.N0));base-=CTX.hRef}
+      const holes=pg.slice(1).map(r=>{const q=r.map(toL);q.pop();return new THREE.Path(q)});
+      try{const sh=new THREE.Shape(pts);sh.holes=holes;const ge=new THREE.ExtrudeGeometry(sh,{depth:h+1.5,bevelEnabled:false});ge.rotateX(-Math.PI/2);ge.translate(0,base-1.5,0);const gn=ge.toNonIndexed(),f2=decoupeCarre(gn.attributes.position.array,R-.15);if(!f2.length)continue;const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.BufferAttribute(f2,3));g2.computeVertexNormals();geos.push(g2)}catch(e){}}}
+  if(!geos.length)return 0;ctxObj(merge(geos),'Bâtiments (IGN)','#d4d0c6');return geos.length}
 async function loadContext(what){if(CTX.busy)return;CTX.busy=true;const o=geoOrigin(),msg=[];
   try{clearCtx();hideDemoGround(true);
     let ortho=null,dem=null;
@@ -1359,7 +1402,9 @@ async function loadContext(what){if(CTX.busy)return;CTX.busy=true;const o=geoOri
     CTX.dem=dem;CTX.hRef=refHeight(o,dem?dem(o.E0,o.N0):0);
     if(what.ortho){try{ortho=await loadFond(o);msg.push(FONDS[S.env.fond||'ortho']?.t.toLowerCase()||'fond de plan')}catch(e){toast(e.message)}}CTX.last=what;
     CTX.T={n:(S.env.north||0)*RAD,tx:0,ty:0,tz:0};CTX.patch=0;CTX.mask=null;CTX.ground=buildGround(o,dem,ortho);if(dem)msg.push('relief');if(CTX.patch)msg.push('terrain de la maquette inséré');
-    if(what.sb){try{const n=await loadSb(o);if(n)msg.push('bâtiments swisstopo');else toast('Aucun bâtiment swisstopo trouvé ici')}catch(e){toast('Bâtiments swisstopo : '+e.message)}}
+    if(what.sb){let n=0;try{n=await loadSb(o);if(n)msg.push('bâtiments swisstopo')}catch(e){toast('Bâtiments swisstopo : '+e.message)}
+      if(enFranceZone(o)){try{const m=await loadIgn(o);if(m)msg.push(m+' bâtiments IGN')}catch(e){if(!n)toast('Bâtiments IGN : '+e.message)}}
+      if(!CTX.objs.some(x=>/^Bâtiments/.test(x.cat)))toast('Aucun bâtiment trouvé ici')}
     if((what.sb||what.trees)&&inGeneva(o))CTX.arbresAFaire=o;
     if(what.osm){try{const n=await loadOsm(o);if(n)msg.push(n+' bâtiments OSM')}catch(e){toast(e.message)}}
     if(ortho&&!ST().tex)S.style='blancortho';
@@ -1423,14 +1468,16 @@ function showFeat(r){const el=$('#feat');if(!r){el.classList.remove('on');return
    on prend à la place le point « Ort » du répertoire des noms (swissNAMES3D), placé au cœur du village */
 const sansBalises=t=>t.replace(/<[^>]+>/g,'').trim(),normNom=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s*\([a-z]{2}\)\s*$/,'').trim();
 async function searchPlace(q){const api='https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&sr=2056&limit=';
-  const d=await (await fetch(api+'10&searchText='+encodeURIComponent(q))).json(),rs=d.results||[];
+  const fr=fetch('https://data.geopf.fr/geocodage/search?limit=5&q='+encodeURIComponent(q)).then(r=>r.json()).then(j=>(j.features||[]).map(f=>({label:f.properties.label+' (France)',lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],mun:f.properties.type==='municipality',score:f.properties.score||0}))).catch(()=>[]);
+  let d={};try{d=await (await fetch(api+'10&searchText='+encodeURIComponent(q))).json()}catch(e){}const rs=d.results||[];
   const ort=(list,nom)=>list.find(x=>x.attrs.origin==='gazetteer'&&/<i>Ort<\/i>/.test(x.attrs.label)&&normNom(sansBalises(x.attrs.label.replace(/<i>[^<]*<\/i>/,'')).replace(/ - .*$/,''))===nom);
   const com=[],aut=[],pris=new Set();let n=0;for(const x of rs){const a=x.attrs,label=sansBalises(a.label.replace(/<i>Ort<\/i>/,''));let lat=a.lat,lon=a.lon;
     if(a.origin==='gg25'){const nom=normNom(sansBalises(a.label));let o=ort(rs,nom);
       if(!o&&n++===0){try{const g=await (await fetch(api+'15&origins=gazetteer&searchText='+encodeURIComponent(nom))).json();o=ort(g.results||[],nom)}catch(e){}}
       if(o){lat=o.attrs.lat;lon=o.attrs.lon;pris.add(o)}com.push({label:sansBalises(a.label)+(o?' · centre du village':''),lat,lon})}
     else aut.push({x,label,lat,lon})}
-  return com.concat(aut.filter(r=>!pris.has(r.x))).slice(0,7)}
+  const f=(await fr).filter(r=>r.score>.4),fm=f.filter(r=>r.mun),fa=f.filter(r=>!r.mun);
+  return com.concat(fm,aut.filter(r=>!pris.has(r.x)),fa).slice(0,8)}
 
 /* ---------- diapositives et présentation ---------- */
 const sortedViews=()=>views.slice().sort((a,b)=>(a.ordre??a.ts??0)-(b.ordre??b.ts??0));
