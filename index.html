@@ -1567,7 +1567,7 @@ function connectWs(){if(!P.on||!P.me)return;try{if(P.ws)P.ws.close()}catch(e){}
   const u=P.api.replace(/^http/,'ws')+'/p/'+P.id+'/ws?jeton='+encodeURIComponent(P.me.jeton);
   const ws=new WebSocket(u);P.ws=ws;
   ws.onmessage=e=>{try{applyMsg(JSON.parse(e.data))}catch(x){}};
-  ws.onopen=()=>{wsTry=0;renderMe();const d=$('#mdot');if(d)d.classList.add('ok');$('#mdot2').classList.add('ok')};
+  ws.onopen=()=>{wsTry=0;renderMe();const d=$('#mdot');if(d)d.classList.add('ok');$('#mdot2').classList.add('ok');if(MAN.on&&!CTX.objs.length)setTimeout(()=>envoyerCmd({k:'ctx'}),400)};
   ws.onclose=()=>{if(P.ws!==ws)return;renderMe();const d=$('#mdot');if(d)d.classList.remove('ok');$('#mdot2').classList.remove('ok');setTimeout(()=>{if(P.ws===ws)connectWs()},Math.min(15000,1000*2**wsTry++))};
 }
 setInterval(()=>{if(P.ws&&P.ws.readyState===1)P.ws.send('{"t":"ping"}')},25000);
@@ -1837,7 +1837,7 @@ function renderPanel(){
       <label class="sw"><input type="checkbox" id="pr" checked> Reprendre mes annotations et mes points de vue</label>
       <button class="full red" id="pcreate">Créer le projet partagé</button>`}
     else{h+=`<div class="lab">Lien pour les participants</div><div class="copy"><input class="field" readonly value="${esc(linkFor(false))}"><button class="chipb" data-copy="${esc(linkFor(false))}">Copier</button></div>`;
-      h+=`<div class="qrpart"><div class="qrbox">${qrSvg(linkFor(false))}</div><div><b>QR code participants</b><p class="hint">À projeter ou à imprimer : un scan ouvre le projet sur le téléphone.</p><button class="chipb" id="qrgrand">Afficher en grand</button></div></div>`;
+      h+=`<div class="qrpart"><div class="qrbox">${qrSvg(linkFor(false))}</div><div><b>QR code participants</b><p class="hint">À projeter ou à imprimer : un scan ouvre le projet sur le téléphone.</p><button class="chipb" id="qrgrand">Afficher en grand</button></div></div><button class="full" id="qrman" style="margin-top:6px">QR code de la manette (iPad / iPhone pour dessiner)</button>`;
       if(P.cle)h+=`<div class="lab">Lien animateur · à garder pour vous</div><div class="copy"><input class="field" readonly value="${esc(linkFor(true))}"><button class="chipb" data-copy="${esc(linkFor(true))}">Copier</button></div><p class="hint">Ce lien permet d’ajouter des maquettes, de résoudre et de supprimer toutes les contributions.</p>`;
       h+=`<div class="lab">En ligne (${P.presence.length})</div>`+(P.presence.length?P.presence.map(x=>`<div class="person">${avatar(x.nom,x.uid)}<span>${esc(x.nom)}</span><small>${x.role==='animateur'?'animateur':''}</small></div>`).join(''):`<p class="hint">Personne pour l’instant.</p>`);
       h+=`<div class="lab">Vous</div><div class="person">${P.me?avatar(P.me.nom,P.me.uid)+`<span>${esc(P.me.nom)}</span>`:'<span>Pas encore inscrit</span>'}</div>`;
@@ -1865,6 +1865,7 @@ $('#pbody').addEventListener('click',e=>{
   if(t.id==='sitggo'){const q=$('#sitgq').value.trim();if(q)sitgSearch(q).then(rs=>{$('#sitgres').innerHTML=rs.length?rs.map(x=>`<button class="addr" data-sitg="${esc(x)}" data-sl="${esc(x.replace(/^Hosted\//,'').replace(/_/g,' ').toLowerCase())}">${esc(x)}</button>`).join(''):'<p class="hint">Aucune couche.</p>'})}
   if(t.id==='ctx3d')loadContext({terrain:true,ortho:true,sb:true});if(t.id==='ctxortho')loadContext({ortho:true});if(t.id==='ctxosm')loadContext({terrain:true,ortho:true,osm:true});
   if(t.id==='qrgrand'){qrParticipants();return}
+  if(t.id==='qrman'){qrOuvrir();return}
   if(t.id==='surfcsv'){surfCsv();return}
   if(t.id==='surfdc'){S.dc=!S.dc;applyStyle();fantomes();volRender();renderPanel();return}
   if(t.dataset.a2==='vol'){closePanel();volOn(true);return}
@@ -2139,6 +2140,7 @@ function execCmd(c){const t=controls.target,o=cam.position.clone().sub(t);
   else if(c.k==='vueid'){const v=views.find(x=>x.id===c.id);if(v)restoreView(v)}
   else if(c.k==='heure'){S.env.hour=Math.max(0,Math.min(24,+c.h||12));placeSun();if(panel==='env')renderPanel()}
   else if(c.k==='volumes'){volOn(!!c.on)}
+  else if(c.k==='ctx'){if(CTX.last&&CTX.objs.length&&P.cle){S.env.ctx={what:CTX.last,r:CTX.radius};api('/meta',{method:'PATCH',json:{env:S.env}}).catch(()=>{})}}
   else if(c.k==='dc'){S.dc=!!c.on;applyStyle();fantomes();volRender();volUI()}
   controls.update();req()}
 function pilote(){const vs=typeof sortedViews==='function'?sortedViews():views;
