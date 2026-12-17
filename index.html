@@ -311,6 +311,8 @@ body.manette.nuit #mechelle{background:#123659;border-color:#e8f1ff;color:#e8f1f
 body.manette .vcc .f{background:#fbf8ef;border-color:#2f3540;color:#2f3540;font-family:ui-monospace,Menlo,monospace;border-radius:2px}body.manette #vcube>button{background:#fbf8ef;border:1px solid #2f3540;border-radius:3px;font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;box-shadow:2px 2px 0 rgba(47,53,64,.15)}
 body.manette #vcube{top:calc(32px + env(safe-area-inset-top))}
 body.manette.nuit .vcc .f,body.manette.nuit #vcube>button{background:#123659;color:#e8f1ff;border-color:#e8f1ff}
+.qrpart{display:flex;gap:12px;align-items:center;margin:10px 0 4px;padding:10px;border-radius:14px;background:var(--surface-2)}.qrbox{background:#fff;border-radius:10px;padding:6px;flex:none}.qrbox svg{display:block;width:104px;height:104px}.qrpart .hint{margin:4px 0 8px}
+#arbst{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top));padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:500;box-shadow:var(--sh-p);z-index:7;display:none}#arbst.on{display:block}
 #vcube{display:none}body.manette #vcube{display:flex;flex-direction:column;align-items:center;gap:6px;position:fixed;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));z-index:6}
 .vcs{width:86px;height:86px;perspective:300px;display:grid;place-items:center;touch-action:none;cursor:grab}.vcc{position:relative;width:52px;height:52px;transform-style:preserve-3d}
 .vcc .f{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;font-weight:700;letter-spacing:.02em;color:#3b3f55;background:rgba(255,255,255,.92);border:1.5px solid #9aa0b8;border-radius:6px;backface-visibility:hidden;cursor:pointer;user-select:none}
@@ -466,6 +468,7 @@ body.presenting header,body.presenting #bar,body.presenting #panel,body.presenti
 <div id="mpil" class="glass"></div>
 <canvas id="mgrille"></canvas><canvas id="mregle"></canvas><div id="mechelle"><div class="ct-h"><b>collab.Bau</b><small id="ctdate"></small></div><div class="ct-p" id="ctprojet">Esquisse</div><div class="ct-e"><i></i><span></span></div></div>
 <div id="vcube"><div class="vcs"><div class="vcc"><div class="f fh" data-f="haut">Dessus</div><div class="f fs" data-f="s">Sud</div><div class="f fn" data-f="n">Nord</div><div class="f fe" data-f="e">Est</div><div class="f fo" data-f="o">Ouest</div><div class="f fb">·</div></div></div><button id="vc3d">3D</button><button id="vcplan">Plan</button></div>
+<div id="arbst" class="glass"></div>
 <div id="vsignes"><button data-s="moins" aria-label="Retirer un étage"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button data-s="plus" aria-label="Ajouter un étage"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>
 <div id="qrdlg"><div class="qrc glass"><button id="qrx" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Télécommande</h3><p>Scannez ce code avec un iPhone ou un iPad pour dessiner des volumes et piloter cet écran.</p><div id="qrimg"></div><div class="copy"><input class="field" id="qrlien" readonly><button class="chipb" id="qrcopy">Copier</button></div><p class="hint" id="qrnb"></p></div></div>
 <div id="plbar" class="glass"><span>Placement en cours</span><button id="plbre">Réglages</button><button id="plbno">Annuler</button><button id="plbok" class="save">Valider</button></div>
@@ -1263,9 +1266,13 @@ function empreinteProjet(){const ps=objs.filter(x=>role(x)==='p'&&!CTX.objs.incl
       const i0=Math.max(0,Math.floor((Math.min(ax,bx,cx)-x0)/c)),i1=Math.min(nx-1,Math.floor((Math.max(ax,bx,cx)-x0)/c)),j0=Math.max(0,Math.floor((Math.min(az,bz,cz)-z0)/c)),j1=Math.min(nz-1,Math.floor((Math.max(az,bz,cz)-z0)/c));
       for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const px=x0+(i+.5)*c,pz=z0+(j+.5)*c,l1=((bz-cz)*(px-cx)+(cx-bx)*(pz-cz))/d,l2=((cz-az)*(px-cx)+(ax-cx)*(pz-cz))/d;if(l1>=0&&l2>=0&&l1+l2<=1)g[j*nx+i]=1}}}
   return (x0c,z0c)=>{const [x,z]=fromCtx(x0c,z0c),i=Math.floor((x-x0)/c),j=Math.floor((z-z0)/c);return i>=0&&j>=0&&i<nx&&j<nz&&g[j*nx+i]===1}}
+/* les arbres du SITG arrivent après le reste du contexte, sans bloquer l'écran (le service est parfois lent) */
+async function arbresEnFond(o){const pill=$('#arbst');pill.textContent='Arbres SITG en chargement…';pill.classList.add('on');
+  try{const n=await loadTrees(o);if(CTX.o!==o)return;fantomes();applyCtxT();applyStyle();applyVis();applyCut();if(MAN.on&&window.__manFade)window.__manFade();req();if(n)toast(n+' arbres SITG ajoutés')}
+  catch(e){toast('Arbres SITG : '+e.message)}finally{pill.classList.remove('on')}}
 async function loadTrees(o){const R=CTX.radius,emp=empreinteProjet();
   const feats=[];let off=0;
-  for(let k=0;k<6;k++){loading('Arbres SITG… '+feats.length);
+  for(let k=0;k<6;k++){
     const u=`${SITG}SIPV_ICA_ARBRE_ISOLE/MapServer/0/query?where=1%3D1&geometry=${o.E0-R},${o.N0-R},${o.E0+R},${o.N0+R}&geometryType=esriGeometryEnvelope&inSR=2056&spatialRel=esriSpatialRelIntersects&outFields=NOM_COMPLET,HAUTEUR_TOTALE,HAUTEUR_TRONC,DIAMETRE_COURONNE,RAYON_COURONNE,DIAMETRE_1M,REMARQUABLE&returnGeometry=true&outSR=2056&resultOffset=${off}&resultRecordCount=2000&f=json`;
     const d=await getJson(u);if(d.error)throw new Error(d.error.message||'service des arbres');feats.push(...(d.features||[]));if(!d.exceededTransferLimit)break;off+=2000}
   // tronc fin et effilé, couronne en plusieurs volumes qui descend sur le tronc : un arbre, pas une sucette
@@ -1308,11 +1315,12 @@ async function loadContext(what){if(CTX.busy)return;CTX.busy=true;const o=geoOri
     if(what.ortho){try{ortho=await loadFond(o);msg.push(FONDS[S.env.fond||'ortho']?.t.toLowerCase()||'fond de plan')}catch(e){toast(e.message)}}CTX.last=what;
     CTX.T={n:(S.env.north||0)*RAD,tx:0,ty:0,tz:0};CTX.patch=0;CTX.mask=null;CTX.ground=buildGround(o,dem,ortho);if(dem)msg.push('relief');if(CTX.patch)msg.push('terrain de la maquette inséré');
     if(what.sb){try{const n=await loadSb(o);if(n)msg.push('bâtiments swisstopo');else toast('Aucun bâtiment swisstopo trouvé ici')}catch(e){toast('Bâtiments swisstopo : '+e.message)}}
-    if((what.sb||what.trees)&&inGeneva(o)){try{const n=await loadTrees(o);if(n)msg.push(n+' arbres SITG')}catch(e){toast('Arbres SITG : '+e.message)}}
+    if((what.sb||what.trees)&&inGeneva(o))CTX.arbresAFaire=o;
     if(what.osm){try{const n=await loadOsm(o);if(n)msg.push(n+' bâtiments OSM')}catch(e){toast(e.message)}}
     if(ortho&&!ST().tex)S.style='blancortho';
     fantomes();applyCtxT();applyStyle();applyVis();applyCut();placeSun();if(MAN.on)manetteVue();else fly(new THREE.Vector3(1,.75,1.1),false);
     if(P.on&&P.cle&&!MAN.on){S.env.ctx={what:CTX.last,r:CTX.radius};api('/meta',{method:'PATCH',json:{env:S.env}}).catch(()=>{})}
+    if(CTX.arbresAFaire){const oa=CTX.arbresAFaire;CTX.arbresAFaire=null;arbresEnFond(oa)}
     if(msg.length)toast('Contexte : '+msg.join(', '));
   }catch(e){console.error(e);toast('Contexte : '+e.message)}
   CTX.busy=false;loading(null);renderPanel()}
@@ -1322,7 +1330,7 @@ const SITG='https://vector.sitg.ge.ch/arcgis/rest/services/';
 let _jp=0;function jsonp(u){return new Promise((ok,ko)=>{const cb='__sitg'+(++_jp),sc=document.createElement('script');const fin=()=>{delete window[cb];sc.remove();clearTimeout(t)};
   const t=setTimeout(()=>{fin();ko(new Error('le SITG ne répond pas'))},20000);window[cb]=d=>{fin();ok(d)};sc.onerror=()=>{fin();ko(new Error('le SITG ne répond pas'))};
   sc.src=u+(u.includes('?')?'&':'?')+'callback='+cb;document.head.appendChild(sc)})}
-async function getJson(u){try{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}catch(e){return jsonp(u)}}
+async function getJson(u,ms=20000){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}catch(e){if(e.name==='AbortError')throw new Error('le SITG ne répond pas pour l’instant');return jsonp(u)}finally{clearTimeout(t)}}
 const SITG_PRE=[['CAD_PARCELLE_MENSU','Parcelles'],['CAD_BATIMENT_HORSOL','Bâtiments hors-sol'],['DPS_RAC_VALIDE','Recensement architectural'],['Hosted/AGGLO_RTGE_RESEAU_HYDRO','Cours d’eau'],['AGGLO_COMMUNES','Communes']];
 const SLCOL=['#5b5bf6','#ff6b4a','#12b886','#f59f00','#d6336c','#1c7ed6','#7048e8','#2b8a3e'];
 const SL=[];let sitgCat=null,ctab2='sw';
@@ -1829,6 +1837,7 @@ function renderPanel(){
       <label class="sw"><input type="checkbox" id="pr" checked> Reprendre mes annotations et mes points de vue</label>
       <button class="full red" id="pcreate">Créer le projet partagé</button>`}
     else{h+=`<div class="lab">Lien pour les participants</div><div class="copy"><input class="field" readonly value="${esc(linkFor(false))}"><button class="chipb" data-copy="${esc(linkFor(false))}">Copier</button></div>`;
+      h+=`<div class="qrpart"><div class="qrbox">${qrSvg(linkFor(false))}</div><div><b>QR code participants</b><p class="hint">À projeter ou à imprimer : un scan ouvre le projet sur le téléphone.</p><button class="chipb" id="qrgrand">Afficher en grand</button></div></div>`;
       if(P.cle)h+=`<div class="lab">Lien animateur · à garder pour vous</div><div class="copy"><input class="field" readonly value="${esc(linkFor(true))}"><button class="chipb" data-copy="${esc(linkFor(true))}">Copier</button></div><p class="hint">Ce lien permet d’ajouter des maquettes, de résoudre et de supprimer toutes les contributions.</p>`;
       h+=`<div class="lab">En ligne (${P.presence.length})</div>`+(P.presence.length?P.presence.map(x=>`<div class="person">${avatar(x.nom,x.uid)}<span>${esc(x.nom)}</span><small>${x.role==='animateur'?'animateur':''}</small></div>`).join(''):`<p class="hint">Personne pour l’instant.</p>`);
       h+=`<div class="lab">Vous</div><div class="person">${P.me?avatar(P.me.nom,P.me.uid)+`<span>${esc(P.me.nom)}</span>`:'<span>Pas encore inscrit</span>'}</div>`;
@@ -1855,6 +1864,7 @@ $('#pbody').addEventListener('click',e=>{
   if(t.dataset.slrm){e.preventDefault();sitgRemove(t.dataset.slrm);return}
   if(t.id==='sitggo'){const q=$('#sitgq').value.trim();if(q)sitgSearch(q).then(rs=>{$('#sitgres').innerHTML=rs.length?rs.map(x=>`<button class="addr" data-sitg="${esc(x)}" data-sl="${esc(x.replace(/^Hosted\//,'').replace(/_/g,' ').toLowerCase())}">${esc(x)}</button>`).join(''):'<p class="hint">Aucune couche.</p>'})}
   if(t.id==='ctx3d')loadContext({terrain:true,ortho:true,sb:true});if(t.id==='ctxortho')loadContext({ortho:true});if(t.id==='ctxosm')loadContext({terrain:true,ortho:true,osm:true});
+  if(t.id==='qrgrand'){qrParticipants();return}
   if(t.id==='surfcsv'){surfCsv();return}
   if(t.id==='surfdc'){S.dc=!S.dc;applyStyle();fantomes();volRender();renderPanel();return}
   if(t.dataset.a2==='vol'){closePanel();volOn(true);return}
@@ -2108,7 +2118,9 @@ volRender();
 /* ---------- télécommande : un iPhone ou un iPad pilote cet écran par un QR code ---------- */
 const MQ=new URLSearchParams(location.search);
 const MAN={on:MQ.get('manette')==='1',paire:MQ.get('manette')==='1'?MQ.get('paire'):sessionStorage.getItem('mc.paire')};
-function qrOuvrir(){if(!P.api){toast('La télécommande passe par le serveur de partage, qui n’est pas encore en ligne');return}
+function qrSvg(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:1,scalable:true})}catch(e){return''}}
+function qrParticipants(){const l=linkFor(false);$('#qrimg').innerHTML=qrSvg(l);$('#qrlien').value=l;$('#qrdlg h3').textContent='Rejoindre le projet';$('#qrdlg .qrc>p').textContent='Scannez ce code pour ouvrir le projet et donner votre avis.';$('#qrnb').textContent=P.meta&&P.meta.protege?'Code d’accès demandé à l’arrivée.':'';$('#qrdlg').classList.add('on')}
+function qrOuvrir(){$('#qrdlg h3').textContent='Télécommande';$('#qrdlg .qrc>p').textContent='Scannez ce code avec un iPhone ou un iPad pour dessiner des volumes et piloter cet écran.';if(!P.api){toast('La télécommande passe par le serveur de partage, qui n’est pas encore en ligne');return}
   if(!P.on){toast('Partagez d’abord le projet : la télécommande s’y connecte');openPanel('partage');return}
   if(!MAN.paire){MAN.paire=Math.random().toString(36).slice(2,10);sessionStorage.setItem('mc.paire',MAN.paire)}
   const lien=location.origin+location.pathname+'?p='+P.id+'&manette=1&paire='+MAN.paire;
