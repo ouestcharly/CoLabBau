@@ -2041,11 +2041,28 @@ async function volCreer(pts,extra={}){if(P.on&&!P.me&&!(await ensureMe()))return
 function rdp(p,eps){if(p.length<3)return p;const a=p[0],b=p[p.length-1];let im=0,dm=0;const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1e-9;
   for(let i=1;i<p.length-1;i++){const d=Math.abs(dz*p[i][0]-dx*p[i][1]+b[0]*a[1]-b[1]*a[0])/L;if(d>dm){dm=d;im=i}}
   if(dm>eps){const l=rdp(p.slice(0,im+1),eps),r=rdp(p.slice(im),eps);return l.slice(0,-1).concat(r)}return[a,b]}
+/* nettoyage du trait : côtés presque alignés fusionnés, petits crochets supprimés, côtés presque d'équerre redressés */
+function regulariser(f,ferme){const n0=()=>f.length,seg=i=>{const a=f[i],b=f[(i+1)%f.length];return[b[0]-a[0],b[1]-a[1]]},lg=i=>Math.hypot(...seg(i));
+  let per=0;const ne=ferme?f.length:f.length-1;for(let i=0;i<ne;i++)per+=lg(i);const mini=Math.max(.8,per*(ferme?.04:.06));
+  for(let pass=0;pass<4;pass++){let chg=false;
+    for(let i=ferme?0:1;i<(ferme?f.length:f.length-1)&&f.length>(ferme?3:2);i++){const p=f[(i-1+f.length)%f.length],c=f[i],q=f[(i+1)%f.length];
+      const a1=Math.atan2(c[1]-p[1],c[0]-p[0]),a2=Math.atan2(q[1]-c[1],q[0]-c[0]);let d=Math.abs(a2-a1);if(d>Math.PI)d=2*Math.PI-d;
+      if(d<17*RAD||Math.hypot(q[0]-c[0],q[1]-c[1])<mini||Math.hypot(c[0]-p[0],c[1]-p[1])<mini*.6){f.splice(i,1);i--;chg=true}}
+    if(!chg)break}
+  const m=ferme?f.length:f.length-1;if(m<2)return f;
+  let im=0;for(let i=0;i<m;i++)if(lg(i)>lg(im))im=i;const th=Math.atan2(seg(im)[1],seg(im)[0]);
+  const lignes=[];for(let i=0;i<m;i++){const [dx,dz]=seg(i),a=Math.atan2(dz,dx);let r=((a-th)%(Math.PI/2)+Math.PI/2)%(Math.PI/2);if(r>Math.PI/4)r-=Math.PI/2;
+    const an=Math.abs(r)<11*RAD?a-r:a,c=[(f[i][0]+f[(i+1)%f.length][0])/2,(f[i][1]+f[(i+1)%f.length][1])/2];lignes.push({c,d:[Math.cos(an),Math.sin(an)]})}
+  const inter=(L1,L2)=>{const det=L1.d[0]*L2.d[1]-L1.d[1]*L2.d[0];if(Math.abs(det)<.05)return null;const t=((L2.c[0]-L1.c[0])*L2.d[1]-(L2.c[1]-L1.c[1])*L2.d[0])/det;return[L1.c[0]+L1.d[0]*t,L1.c[1]+L1.d[1]*t]};
+  const out=[];for(let i=0;i<f.length;i++){if(!ferme&&(i===0||i===f.length-1)){const L=lignes[i===0?0:m-1],p=f[i],t=(p[0]-L.c[0])*L.d[0]+(p[1]-L.c[1])*L.d[1];out.push([L.c[0]+L.d[0]*t,L.c[1]+L.d[1]*t]);continue}
+    const L1=lignes[(i-1+m)%m],L2=lignes[i%m],x=inter(L1,L2);out.push(x&&Math.hypot(x[0]-f[i][0],x[1]-f[i][1])<per*.15?x:f[i])}
+  return out}
 function formeLibre(pts){if(pts.length<6)return null;let per=0;for(let i=1;i<pts.length;i++)per+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
-  let eps=Math.max(.12,per*.003),f;for(let k=0;k<12;k++){f=rdp(pts,eps);if(f.length>3&&Math.hypot(f[0][0]-f[f.length-1][0],f[0][1]-f[f.length-1][1])<eps*2)f=f.slice(0,-1);if(f.length<=64)break;eps*=1.5}
+  let eps=Math.max(.35,per*.01),f;for(let k=0;k<12;k++){f=rdp(pts,eps);if(f.length>3&&Math.hypot(f[0][0]-f[f.length-1][0],f[0][1]-f[f.length-1][1])<eps*2)f=f.slice(0,-1);if(f.length<=64)break;eps*=1.5}
+  if(f.length>=3)f=regulariser(f,true);
   if(f.length<3||volAire({pts:f})<4)return null;return f}
 function traitMur(pts){if(pts.length<2)return null;let per=0;for(let i=1;i<pts.length;i++)per+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(per<1)return null;
-  let eps=Math.max(.15,per*.006),f;for(let k=0;k<12;k++){f=rdp(pts,eps);if(f.length<=64)break;eps*=1.5}return f.length>=2?f:null}
+  let eps=Math.max(.35,per*.012),f;for(let k=0;k<12;k++){f=rdp(pts,eps);if(f.length<=64)break;eps*=1.5}if(f.length>2)f=regulariser(f,false);return f.length>=2?f:null}
 const cerclePts=(c,r)=>{const n=Math.max(16,Math.min(48,Math.round(r*2)));return[...Array(n)].map((_,i)=>[c.x+Math.cos(i/n*Math.PI*2)*r,c.z+Math.sin(i/n*Math.PI*2)*r])};
 function volSuppr(id){VOL.list=VOL.list.filter(v=>v.id!==id);if(VOL.sel===id)VOL.sel=null;volRender();volUI();if(P.on&&P.me)act({t:'suppr',id});else store.set('mc.vol.v1',VOL.list)}
 function volRay(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/VH())*2+1);ray.setFromCamera(ndc,cam);return ray}
