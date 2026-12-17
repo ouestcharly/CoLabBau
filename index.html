@@ -1419,8 +1419,18 @@ function showFeat(r){const el=$('#feat');if(!r){el.classList.remove('on');return
   const rows=Object.entries(r.f.at).filter(([k,v])=>v!==null&&v!==''&&!/^(objectid|fid|shape|globalid|st_area|st_length)/i.test(k)).slice(0,14);
   el.innerHTML=`<div class="fh"><span class="dotc" style="background:${r.l.col}"></span><b>${esc(r.l.label)}</b><button aria-label="Fermer" onclick="this.closest('#feat').classList.remove('on')">×</button></div><table>${rows.map(([k,v])=>`<tr><th>${esc(k.replace(/_/g,' ').toLowerCase())}</th><td>${esc(typeof v==='number'&&v>1e11?new Date(v).toLocaleDateString('fr-CH'):v)}</td></tr>`).join('')}</table>`;el.classList.add('on')}
 
-async function searchPlace(q){const r=await fetch('https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&limit=6&sr=2056&searchText='+encodeURIComponent(q));const d=await r.json();
-  return(d.results||[]).map(x=>({label:x.attrs.label.replace(/<[^>]+>/g,''),lat:x.attrs.lat,lon:x.attrs.lon}))}
+/* recherche de lieu : pour une commune, geo.admin donne le centre de son territoire (lac et champs compris), loin du village ;
+   on prend à la place le point « Ort » du répertoire des noms (swissNAMES3D), placé au cœur du village */
+const sansBalises=t=>t.replace(/<[^>]+>/g,'').trim(),normNom=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s*\([a-z]{2}\)\s*$/,'').trim();
+async function searchPlace(q){const api='https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&sr=2056&limit=';
+  const d=await (await fetch(api+'10&searchText='+encodeURIComponent(q))).json(),rs=d.results||[];
+  const ort=(list,nom)=>list.find(x=>x.attrs.origin==='gazetteer'&&/<i>Ort<\/i>/.test(x.attrs.label)&&normNom(sansBalises(x.attrs.label.replace(/<i>[^<]*<\/i>/,'')).replace(/ - .*$/,''))===nom);
+  const com=[],aut=[],pris=new Set();let n=0;for(const x of rs){const a=x.attrs,label=sansBalises(a.label.replace(/<i>Ort<\/i>/,''));let lat=a.lat,lon=a.lon;
+    if(a.origin==='gg25'){const nom=normNom(sansBalises(a.label));let o=ort(rs,nom);
+      if(!o&&n++===0){try{const g=await (await fetch(api+'15&origins=gazetteer&searchText='+encodeURIComponent(nom))).json();o=ort(g.results||[],nom)}catch(e){}}
+      if(o){lat=o.attrs.lat;lon=o.attrs.lon;pris.add(o)}com.push({label:sansBalises(a.label)+(o?' · centre du village':''),lat,lon})}
+    else aut.push({x,label,lat,lon})}
+  return com.concat(aut.filter(r=>!pris.has(r.x))).slice(0,7)}
 
 /* ---------- diapositives et présentation ---------- */
 const sortedViews=()=>views.slice().sort((a,b)=>(a.ordre??a.ts??0)-(b.ordre??b.ts??0));
