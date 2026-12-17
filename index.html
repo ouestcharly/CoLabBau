@@ -314,6 +314,12 @@ body.manette.nuit .vb-modes button.on{background:#e8f1ff;color:#13304f}body.mane
 body.manette .vcc .f{background:rgba(255,255,255,.95);border:1px solid #c9d0dc;color:#2a3040;font-size:9.5px;border-radius:5px}body.manette #vcube>button{background:rgba(255,255,255,.95);border:1px solid #dfe3ea;border-radius:10px;font-size:12px;font-weight:600;box-shadow:0 4px 12px -8px rgba(20,30,60,.4)}
 body.manette #vcube{top:calc(32px + env(safe-area-inset-top))}
 body.manette.nuit .vcc .f,body.manette.nuit #vcube>button{background:rgba(16,40,70,.92);color:#e8f1ff;border-color:rgba(232,241,255,.3)}
+#accueil{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:radial-gradient(1200px 600px at 30% 0%,rgba(91,91,246,.18),transparent),rgba(244,245,250,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:16px}#accueil.on{display:grid}
+#accueil .acc{width:min(520px,100%);padding:26px 24px;border-radius:26px;box-shadow:0 30px 80px -30px rgba(30,30,80,.45);max-height:calc(var(--vh,100vh) - 32px);overflow:auto}
+.acc-logo{width:54px;height:54px;border-radius:14px}#accueil h2{margin:10px 0 2px;font-size:26px}.acc-s{margin:0 0 18px;color:var(--mute)}
+.acc-choix{display:flex;flex-direction:column;gap:8px}.acc-choix button{text-align:left;padding:14px 16px;border-radius:16px;background:var(--surface-2);display:flex;flex-direction:column;gap:3px;border:1px solid transparent}
+.acc-choix button:hover{border-color:#cfd0ff;background:#f1f0ff}.acc-choix button b{font-size:15.5px}.acc-choix button span{font-size:13px;color:var(--mute)}.acc-choix button:first-child{background:var(--grad);color:#fff}.acc-choix button:first-child span{color:rgba(255,255,255,.85)}
+#acc-recents:empty{display:none}#acc-recents{margin-top:16px}#acc-recents .lab{margin:0 0 6px}#acc-recents a{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;text-decoration:none;color:var(--ink);font-size:14px}#acc-recents a:hover{background:var(--surface-2)}#acc-recents small{color:var(--mute)}
 #vcube{display:none}body.manette #vcube{display:flex;flex-direction:column;align-items:center;gap:6px;position:fixed;left:calc(34px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));z-index:6}
 .vcs{width:86px;height:86px;perspective:300px;display:grid;place-items:center;touch-action:none;cursor:grab}.vcc{position:relative;width:52px;height:52px;transform-style:preserve-3d}
 .vcc .f{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;font-weight:700;letter-spacing:.02em;color:#3b3f55;background:rgba(255,255,255,.92);border:1.5px solid #9aa0b8;border-radius:6px;backface-visibility:hidden;cursor:pointer;user-select:none}
@@ -472,6 +478,11 @@ body.presenting header,body.presenting #bar,body.presenting #panel,body.presenti
 <div id="vcube"><div class="vcs"><div class="vcc"><div class="f fh" data-f="haut">Dessus</div><div class="f fs" data-f="s">Sud</div><div class="f fn" data-f="n">Nord</div><div class="f fe" data-f="e">Est</div><div class="f fo" data-f="o">Ouest</div><div class="f fb">·</div></div></div><button id="vc3d">3D</button><button id="vcplan">Plan</button></div>
 <div id="arbst" class="glass"></div>
 <div id="vsignes"><button data-s="moins" aria-label="Retirer un étage"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button data-s="plus" aria-label="Ajouter un étage"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>
+<div id="accueil"><div class="acc glass"><img src="icon.svg" alt="" class="acc-logo"><h2>collab.Bau</h2><p class="acc-s">Maquette 3D partagée pour coordonner et concerter.</p>
+  <div class="acc-choix"><button data-acc="vierge"><b>Nouveau projet</b><span>Choisir un lieu en Suisse, charger le contexte réel, dessiner, démolir</span></button>
+  <button data-acc="import"><b>Importer une maquette</b><span>IFC (Archicad) ou GLB (Rhino, SketchUp…), placée dans son contexte</span></button>
+  <button data-acc="demo"><b>Voir la démonstration</b><span>Un îlot fictif pour découvrir les outils</span></button></div>
+  <div id="acc-recents"></div></div></div>
 <div id="qrdlg"><div class="qrc glass"><button id="qrx" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Télécommande</h3><p>Scannez ce code avec un iPhone ou un iPad pour dessiner des volumes et piloter cet écran.</p><div id="qrimg"></div><div class="copy"><input class="field" id="qrlien" readonly><button class="chipb" id="qrcopy">Copier</button></div><p class="hint" id="qrnb"></p></div></div>
 <div id="plbar" class="glass"><span>Placement en cours</span><button id="plbre">Réglages</button><button id="plbno">Annuler</button><button id="plbok" class="save">Valider</button></div>
 <div id="measbar" class="glass"><button id="mclear">Effacer les mesures</button><button id="mdone" class="save">Terminer</button></div>
@@ -513,6 +524,7 @@ const now=()=>new Date().toLocaleString('fr-CH',{day:'2-digit',month:'2-digit',h
 
 /* ---------- scène ---------- */
 const stage=$('#stage');
+const EST_ARTEFACT=()=>/claude|usercontent/.test(location.hostname);
 const EST_MANETTE=new URLSearchParams(location.search).get('manette')==='1';
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:EST_MANETTE});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -797,6 +809,9 @@ function buildDemo(){
 /* ---------- import ---------- */
 const IFCNAMES={IFCWALL:'Murs',IFCWALLSTANDARDCASE:'Murs',IFCSLAB:'Dalles',IFCROOF:'Toitures',IFCWINDOW:'Fenêtres',IFCDOOR:'Portes',IFCCOLUMN:'Poteaux',IFCBEAM:'Poutres',IFCSTAIR:'Escaliers',IFCSTAIRFLIGHT:'Escaliers',IFCRAMP:'Rampes',IFCRAMPFLIGHT:'Rampes',IFCRAILING:'Garde-corps',IFCCOVERING:'Revêtements',IFCFURNISHINGELEMENT:'Mobilier',IFCFURNITURE:'Mobilier',IFCPLATE:'Façades',IFCMEMBER:'Façades',IFCCURTAINWALL:'Façades',IFCSITE:'Terrain',IFCGEOGRAPHICELEMENT:'Terrain',IFCBUILDINGELEMENTPROXY:'Objets',IFCFOOTING:'Fondations',IFCPILE:'Fondations',IFCFLOWTERMINAL:'Technique',IFCFLOWSEGMENT:'Technique'};
 const prettyIfc=n=>{n=String(n).toUpperCase();return IFCNAMES[n]||(n.replace(/^IFC/,'').toLowerCase().replace(/^./,c=>c.toUpperCase()))};
+/* projet vierge : pas d'îlot de démonstration, on part du contexte réel */
+function viergeVider(){S.vierge=true;clearDemo();notes=notes.filter(n=>!n.sample);chat=chat.filter(m=>!m.sample);try{saveNotes()}catch(e){}applyStyle();applyVis();if(typeof drawPins==='function')drawPins();req()}
+function viergeDebut(){viergeVider();$('#proj').textContent='Nouveau projet · choisissez le lieu';setTimeout(()=>{openPanel('ctx');toast('Cherchez l’adresse du projet, puis « Charger le contexte 3D »')},400)}
 function clearDemo(){
   for(let i=objs.length-1;i>=0;i--){const o=objs[i];root.remove(o.front,o.back,o.sb,o.sf);if(o.edges){root.remove(o.edges);o.edges.geometry.dispose()}o.geo.dispose()}
   objs.length=0;cats.clear();lvls.clear();S.hidden.cat.clear();S.hidden.lvl.clear();demo=false;
@@ -1321,7 +1336,8 @@ async function loadContext(what){if(CTX.busy)return;CTX.busy=true;const o=geoOri
     if(what.osm){try{const n=await loadOsm(o);if(n)msg.push(n+' bâtiments OSM')}catch(e){toast(e.message)}}
     if(ortho&&!ST().tex)S.style='blancortho';
     fantomes();applyCtxT();applyStyle();applyVis();applyCut();placeSun();if(MAN.on)manetteVue();else fly(new THREE.Vector3(1,.75,1.1),false);
-    if(P.on&&P.cle&&!MAN.on){S.env.ctx={what:CTX.last,r:CTX.radius};api('/meta',{method:'PATCH',json:{env:S.env}}).catch(()=>{})}
+    if(!MAN.on)S.env.ctx={what:CTX.last,r:CTX.radius};
+    if(P.on&&P.cle&&!MAN.on){api('/meta',{method:'PATCH',json:{env:S.env}}).catch(()=>{})}
     if(CTX.arbresAFaire){const oa=CTX.arbresAFaire;CTX.arbresAFaire=null;arbresEnFond(oa)}
     if(msg.length)toast('Contexte : '+msg.join(', '));
   }catch(e){console.error(e);toast('Contexte : '+e.message)}
@@ -1641,10 +1657,13 @@ async function openProject(id,cle){
     if(P.cle&&d.animateur)store.set('mc.cle.'+id,P.cle);else P.cle=null;
     notes=d.notes.map(n=>({...n,rep:n.rep||[]}));chat=d.chat;views=d.vues;questions=d.questions||[];VOL.list=d.volumes||[];volRender();
     $('#proj').textContent=P.meta.titre;
+    {const r=store.get('mc.recents',[]).filter(x=>x.id!==id);r.unshift({id,titre:P.meta.titre,ts:Date.now()});store.set('mc.recents',r.slice(0,8))}
     for(const f of P.meta.fichiers){loading('Téléchargement de '+f.nom+'…');
       const r=await fetch(P.api+'/p/'+id+'/fichiers/'+encodeURIComponent(f.nom));if(!r.ok)throw new Error('Fichier '+f.nom+' indisponible');
       await importFiles([new File([await r.arrayBuffer()],f.nom)],true)}
     if(P.meta.env)S.env={...S.env,...P.meta.env};placeSun();
+    if(P.meta.vierge&&!P.meta.fichiers.length&&demo){viergeVider()}
+    if(!MAN.on&&S.env.ctx&&S.env.ctx.what&&!CTX.objs.length)setTimeout(()=>{CTX.radius=S.env.ctx.r||CTX.radius;loadContext(S.env.ctx.what)},300);
     const me=store.get('mc.moi.'+id,null);if(me){P.me=me;connectWs()}
     if(MAN.on&&!P.me){try{if(P.meta.protege)await joinDialog();else{P.me=await api('/rejoindre',{method:'POST',json:{nom:'Télécommande',info:'iPad / iPhone'}});store.set('mc.moi.'+id,P.me);connectWs()}}catch(e){toast(e.message)}}
     if(MAN.on){manetteVue();manetteContexte()}
@@ -1654,7 +1673,7 @@ async function openProject(id,cle){
 }
 async function createProject(o){
   loading('Création du projet partagé…');
-  try{const r=await fetch(P.api+'/projets',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({titre:o.titre,code:o.code||'',accueil:o.accueil||'',demo:!rawFiles.length,env:S.env})});
+  try{const r=await fetch(P.api+'/projets',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({titre:o.titre,code:o.code||'',accueil:o.accueil||'',demo:!rawFiles.length&&!S.vierge,vierge:!!S.vierge&&!rawFiles.length,env:S.env})});
     const d=await r.json();if(!r.ok)throw new Error(d.erreur);
     P.id=d.id;P.cle=d.cle;store.set('mc.cle.'+d.id,d.cle);
     for(const f of rawFiles){loading('Envoi de '+f.name+'…');await api('/fichiers/'+encodeURIComponent(f.name),{method:'PUT',body:f.buf})}
@@ -1831,8 +1850,8 @@ function renderPanel(){
   }
   if(panel==='partage'){
     if(!P.api)h+=`<p class="hint">Le partage passe par le serveur collab.Bau (Cloudflare). Il n’est pas encore joignable depuis cette adresse : en attendant, tout reste dans ce navigateur.</p>`;
-    else if(!P.on){h+=`<p class="hint">Créez un projet partagé : les participants ouvrent le lien, indiquent leur nom, puis annotent, répondent et discutent en direct.</p>
-      <div class="lab">Titre du projet</div><input class="field" id="pt" value="${esc(models.length?models.map(m=>m.name.replace(/\.[^.]+$/,'')).join(' + '):'Îlot de démonstration')}">
+    else if(!P.on){h+=S.vierge||models.length?'':`<button class="full" id="pvierge" style="margin-bottom:10px">Partir d’un projet vierge (sans maquette)</button>`;h+=`<p class="hint">Créez un projet partagé : les participants ouvrent le lien, indiquent leur nom, puis annotent, répondent et discutent en direct.</p>
+      <div class="lab">Titre du projet</div><input class="field" id="pt" value="${esc(models.length?models.map(m=>m.name.replace(/\.[^.]+$/,'')).join(' + '):S.vierge?(S.env.placeLabel&&S.env.placeLabel!=='Genève'?'Atelier '+S.env.placeLabel:'Nouveau projet'):'Îlot de démonstration')}">
       <div class="lab">Votre nom (animateur)</div><input class="field" id="pn" value="${esc(store.get('mc.name',''))}">
       <div class="lab">Message d’accueil pour les participants (facultatif)</div><textarea class="field" id="pa" rows="3" style="padding:10px;resize:vertical" placeholder="Ex. : Donnez-nous votre avis sur le projet de la place avant le 15 janvier."></textarea>
       <div class="lab">Code d’accès (facultatif)</div><input class="field" id="pc" placeholder="Laisser vide pour un lien ouvert">
@@ -1919,6 +1938,7 @@ $('#pbody').addEventListener('click',e=>{
   if(t.id==='ngo'){const n=notes.find(x=>x.id===thread);if(n){focusNote(n);if(innerWidth<600)closePanel()}}
 
   if(t.id==='ndel'){if(t.dataset.ok){delItem('note',thread)}else{t.dataset.ok=1;t.textContent='Confirmer la suppression'}}
+  if(t.id==='pvierge'){location.href=location.pathname+'?vierge=1';return}
   if(t.id==='pcreate'){const nom=$('#pn').value.trim();if(!nom){toast('Indiquez votre nom');return}createProject({titre:$('#pt').value.trim(),nom,code:$('#pc').value.trim(),accueil:$('#pa').value.trim(),reprendre:$('#pr').checked})}
   if(t.id==='pjoin')joinDialog();
   if(t.id==='pleave')leaveProject();
@@ -2264,6 +2284,12 @@ function manetteVue(){window.__manFade();$('#mtitre').textContent=P.meta?P.meta.
 $('#vbnuit').onclick=()=>{S.nuit=!S.nuit;store.set('mc.nuit',S.nuit);sceneBg();GR.cle='';req()};
 $('#vbplie').onclick=()=>{document.body.classList.toggle('replie');setTimeout(()=>{resize();req()},280)};
 $('#mtab2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#mtab2 button').forEach(x=>x.classList.toggle('on',x===b));document.body.classList.toggle('pilote',b.dataset.v==='pilote');document.body.classList.remove('replie');if(b.dataset.v==='pilote')pilote()});
+if(MQ.get('vierge')==='1'&&!MQ.get('p'))setTimeout(viergeDebut,200);
+/* écran d'accueil : à l'arrivée sans lien de projet, on choisit de commencer, d'importer ou de voir la démo */
+function accueil(){const r=store.get('mc.recents',[]);$('#acc-recents').innerHTML=r.length?`<div class="lab">Projets récents</div>`+r.map(x=>`<a href="?p=${encodeURIComponent(x.id)}${store.get('mc.cle.'+x.id,null)?'&cle='+encodeURIComponent(store.get('mc.cle.'+x.id)):''}"><span>${esc(x.titre||'Projet')}</span><small>${new Date(x.ts).toLocaleDateString('fr-CH')}</small></a>`).join(''):'';$('#accueil').classList.add('on')}
+$('#accueil').addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(!b)return;$('#accueil').classList.remove('on');
+  if(b.dataset.acc==='vierge')viergeDebut();else if(b.dataset.acc==='import'){$('#file').click()}});
+if(!MQ.get('p')&&!MQ.get('manette')&&!MQ.get('vierge'))setTimeout(accueil,150);
 if(MAN.on){S.nuit=!!store.get('mc.nuit',false);document.body.classList.add('manette');$('#volbar').appendChild($('#mpil'));if(innerWidth<600)document.body.classList.add('replie');VOL.mode='rect';volOn(true);if(!MQ.get('p'))toast('Lien de télécommande incomplet');setTimeout(()=>{if(!P.on)manetteVue()},1500)}
 requestAnimationFrame(loop);
 window.__mc={loadContext,connectWs,VOL,MAN,execCmd,geoOrigin,PL,empreinteProjet,CTX,controls,S,objs,views,importFiles,setCam,fly,openPanel,setTool,restoreView,saveView,cam:()=>cam,renderer,handles,P,THREE};

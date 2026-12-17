@@ -102,7 +102,7 @@ export class Projet {
       const cleA = rnd(20);
       this.set('cleHash', await sha(cleA));
       if (b.code) this.set('codeHash', await sha(clip(b.code, 60)));
-      const meta = { id, titre: clip(b.titre, 120) || 'Projet sans titre', accueil: clip(b.accueil, 600), demo: !!b.demo, fichiers: [], cree: Date.now(), env: b.env || null };
+      const meta = { id, titre: clip(b.titre, 120) || 'Projet sans titre', accueil: clip(b.accueil, 600), demo: !!b.demo && !b.vierge, vierge: !!b.vierge, fichiers: [], cree: Date.now(), env: b.env || null };
       this.set('meta', meta);
       return json({ id, cle: cleA, meta });
     }
