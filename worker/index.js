@@ -251,7 +251,7 @@ export class Projet {
       }
       case 'vol': {
         // volume esquissé en atelier (emprise + étages) : tout participant peut en dessiner ou en modifier
-        const v = a.vol || {}, pts = Array.isArray(v.pts) ? v.pts.slice(0, 64).map(p => [Number(p[0]), Number(p[1])]) : [], arbre = v.k === 'arbre', demol = v.k === 'demol', mur = v.k === 'mur', dalle = v.k === 'dalle', trait = v.k === 'trait';
+        const v = a.vol || {}, pts = Array.isArray(v.pts) ? v.pts.slice(0, v.k === 'trait' ? 400 : 64).map(p => [Number(p[0]), Number(p[1])]) : [], arbre = v.k === 'arbre', demol = v.k === 'demol', mur = v.k === 'mur', dalle = v.k === 'dalle', trait = v.k === 'trait';
         if (demol && !(+v.E > 2.4e6 && +v.E < 2.9e6 && +v.N > 1.0e6 && +v.N < 1.35e6)) return { erreur: 'Coordonnées invalides' };
         if (pts.length < (arbre || demol ? 1 : mur || trait ? 2 : 3) || pts.some(p => !isFinite(p[0]) || !isFinite(p[1]) || Math.abs(p[0]) > 5000 || Math.abs(p[1]) > 5000)) return { erreur: 'Emprise invalide' };
         const id = /^b[a-z0-9]{6,16}$/i.test(v.id || '') ? v.id : 'b' + rnd(10), old = charger(id);
