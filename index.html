@@ -291,14 +291,34 @@ body.vol-on #volbar{display:flex}body.vol-on.panel-on:not(.manette) #volbar{disp
 #vsignes svg{width:20px;height:20px;stroke:#fff;stroke-width:3.2;stroke-linecap:round;fill:none}#vsignes [data-s=plus]{background:#12b886;order:2;transform:translate(-10%,-125%)}#vsignes [data-s=moins]{background:#f03e3e;transform:translate(-90%,-125%)}
 #mgrille,#mechelle{display:none}
 .tsurf{width:100%;border-collapse:collapse;font-size:12.5px}.tsurf th{text-align:right;color:var(--mute);font-weight:500;padding:4px 4px;border-bottom:1px solid var(--line)}.tsurf th:first-child,.tsurf td:first-child{text-align:left}.tsurf td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}.tsurf tr{cursor:pointer}.tsurf tr:hover td{background:var(--surface-2)}.tsurf i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+/* ---- manette : graphisme de planche à dessin ---- */
+#mregle{display:none}body.manette #mregle{display:block;position:fixed;inset:0;width:100vw;height:var(--vh,100vh);z-index:3;pointer-events:none}
+body.manette{--ink:#2b2f38;--mute:#6f6a5e;--line:#d8cfbb;--surface-2:#f3ecdd}
+body.manette #volbar{background:linear-gradient(90deg,#e9e1cf,#efe8d8);backdrop-filter:none;-webkit-backdrop-filter:none;border-right:1px solid #cdbf9f;box-shadow:inset -6px 0 10px -8px rgba(90,70,30,.35),6px 0 24px -12px rgba(60,45,20,.45)}
+body.manette #volbar::after{content:"";position:absolute;top:0;bottom:0;right:-7px;width:7px;background:repeating-linear-gradient(180deg,#d9cba8 0 1px,transparent 1px 10px),linear-gradient(90deg,#c9b68b,#e4d6b3);border-radius:0 3px 3px 0;pointer-events:none}
+body.manette .vbt b{font:700 13px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#3a3326}
+body.manette #mtab2{background:#e2d8c2}body.manette #mtab2 button{font:600 11.5px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}body.manette #mtab2 button.on{background:#fbf8f0;color:#2b2f38}
+body.manette .vb-modes button{background:#f8f4ea;border:1px solid #d6c9aa;box-shadow:0 1px 0 #fff inset,0 2px 4px -2px rgba(80,60,20,.35);color:#3b3528;font:600 9.5px ui-monospace,Menlo,monospace;letter-spacing:.04em;text-transform:uppercase}
+body.manette .vb-modes button.on{background:#2f3540;color:#f6f1e4;border-color:#2f3540;box-shadow:0 2px 6px -2px rgba(0,0,0,.5) inset}
+body.manette #vbnuit,body.manette #vbplie{background:#f8f4ea;border:1px solid #d6c9aa}
+body.manette #vbinfo .vrow button{background:#f8f4ea;border:1px solid #ddd0b2}body.manette #vbinfo .vrow button.plus{background:#12b886;color:#fff;border-color:#0e9a70}body.manette #vbinfo .vrow button.moins{background:#f03e3e;color:#fff;border-color:#c92a2a}body.manette #vbinfo .vrow button.del{color:#c92a2a}body.manette #vbinfo .vrow button.on{background:#2f3540;color:#f6f1e4;border-color:#2f3540}
+body.manette .vnum>div{background:#f8f4ea;border:1px solid #e0d4b8}body.manette .vnum b{font-family:ui-monospace,Menlo,monospace;font-size:12px;white-space:nowrap}body.manette .vnum>div{min-width:0;padding:6px}
+body.manette #mechelle{display:block;top:auto;left:auto;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));padding:0;border-radius:0;background:#fbf8ef;border:1.5px solid #2f3540;box-shadow:3px 3px 0 rgba(47,53,64,.18);font:600 10.5px ui-monospace,Menlo,monospace;color:#2f3540;min-width:190px}
+#mechelle .ct-h{display:flex;justify-content:space-between;gap:12px;padding:5px 8px;border-bottom:1px solid #2f3540;text-transform:uppercase;letter-spacing:.12em}#mechelle .ct-h small{font-weight:500;letter-spacing:.02em}
+#mechelle .ct-p{padding:6px 8px;border-bottom:1px solid #2f3540;font-size:12px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mechelle .ct-e{display:flex;align-items:center;gap:8px;padding:5px 8px}#mechelle .ct-e i{display:block;border:1.5px solid #2f3540;width:14px;height:14px;flex:none}
+body.manette.nuit #mechelle{background:#123659;border-color:#e8f1ff;color:#e8f1ff;box-shadow:3px 3px 0 rgba(0,0,0,.25)}body.manette.nuit #mechelle .ct-h,body.manette.nuit #mechelle .ct-p{border-color:#e8f1ff}body.manette.nuit #mechelle .ct-e i{border-color:#e8f1ff}
+body.manette .vcc .f{background:#fbf8ef;border-color:#2f3540;color:#2f3540;font-family:ui-monospace,Menlo,monospace;border-radius:2px}body.manette #vcube>button{background:#fbf8ef;border:1px solid #2f3540;border-radius:3px;font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;box-shadow:2px 2px 0 rgba(47,53,64,.15)}
+body.manette #vcube{top:calc(32px + env(safe-area-inset-top))}
+body.manette.nuit .vcc .f,body.manette.nuit #vcube>button{background:#123659;color:#e8f1ff;border-color:#e8f1ff}
 #vcube{display:none}body.manette #vcube{display:flex;flex-direction:column;align-items:center;gap:6px;position:fixed;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));z-index:6}
 .vcs{width:86px;height:86px;perspective:300px;display:grid;place-items:center;touch-action:none;cursor:grab}.vcc{position:relative;width:52px;height:52px;transform-style:preserve-3d}
 .vcc .f{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;font-weight:700;letter-spacing:.02em;color:#3b3f55;background:rgba(255,255,255,.92);border:1.5px solid #9aa0b8;border-radius:6px;backface-visibility:hidden;cursor:pointer;user-select:none}
 .vcc .f:hover{background:#e9e7ff;color:#4b3fd6}.vcc .fh{transform:rotateX(90deg) translateZ(26px)}.vcc .fb{transform:rotateX(-90deg) translateZ(26px)}.vcc .fs{transform:translateZ(26px)}.vcc .fn{transform:rotateY(180deg) translateZ(26px)}.vcc .fe{transform:rotateY(90deg) translateZ(26px)}.vcc .fo{transform:rotateY(-90deg) translateZ(26px)}
 #vcube>button{height:30px;min-width:64px;padding:0 10px;border-radius:10px;background:rgba(255,255,255,.92);box-shadow:0 2px 10px -4px rgba(0,0,0,.3);font-weight:600;font-size:12.5px}
 body.nuit .vcc .f,body.nuit #vcube>button{background:rgba(40,45,55,.9);color:#dfe5ef;border-color:#5d6578}
-body.manette #mechelle{display:flex;position:fixed;left:14px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);align-items:center;gap:7px;z-index:6;font-size:12.5px;font-weight:600;color:#55596b;background:rgba(255,255,255,.85);padding:5px 9px;border-radius:10px;box-shadow:0 2px 10px -4px rgba(0,0,0,.25)}
-#mechelle i{display:block;width:16px;height:16px;border:1.5px solid #7a7f95;border-radius:2px}
+body.manette #mechelle{position:fixed;z-index:6}
+
 #mtop,#mpil,#vbhead,#mtab2{display:none}
 /* manette : plein écran, un seul panneau latéral rétractable */
 body.manette header,body.manette #mtop{display:none!important}
@@ -306,10 +326,10 @@ body.manette #volbar{display:flex;left:0;top:0;bottom:0;transform:none;width:300
 body.manette #vbhead{display:flex;align-items:center;justify-content:space-between;gap:6px}.vbt{display:flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap;overflow:hidden}
 #mdot2{width:9px;height:9px;border-radius:50%;background:#c9cbd6;flex:none}#mdot2.ok{background:var(--mint)}
 #vbnuit{width:40px;height:40px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;flex:none;margin-left:auto}body.manette.replie #vbnuit{display:none}
-body.nuit #mechelle{background:rgba(40,45,55,.85);color:#cfd8e6}body.nuit #mechelle i{border-color:#cfd8e6}
+
 #vbplie{width:40px;height:40px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;flex:none;transition:transform .25s}
 body.manette #mtab2{display:flex}body.manette #mtab2 button{flex:1}
-body.manette .vb-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;overflow:visible}body.manette .vb-modes button{min-width:0;width:100%}
+body.manette .vb-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;overflow:visible}body.manette .vb-modes button{min-width:0;width:100%}
 body.manette #vbinfo{max-width:none;max-height:none;flex:1;overflow-y:auto;padding:0 2px}
 body.manette.pilote .vb-modes,body.manette.pilote #vbinfo{display:none}
 body.manette.pilote #mpil{display:block;position:static;padding:0;box-shadow:none;background:none;flex:1;overflow-y:auto;max-width:none}
@@ -317,7 +337,7 @@ body.manette.replie #volbar{width:76px;padding-left:calc(env(safe-area-inset-lef
 body.manette.replie .vbt,body.manette.replie #mtab2,body.manette.replie #vbinfo,body.manette.replie #mpil{display:none!important}
 body.manette.replie #vbhead{justify-content:center}body.manette.replie #vbplie{transform:rotate(180deg)}
 body.manette.replie .vb-modes{grid-template-columns:1fr;display:grid!important}body.manette.replie .vb-modes button span{display:none}body.manette.replie .vb-modes button{height:48px}
-body.manette #mechelle{top:auto;left:auto;right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
+
 
 body.manette header .tr,body.manette #bar,body.manette #mode,body.manette #install,body.manette .vb-fin{display:none!important}
 body.manette #mtop{display:flex;position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:var(--r-carte);box-shadow:var(--sh-p);z-index:7;max-width:calc(100vw - 16px)}
@@ -444,7 +464,7 @@ body.presenting header,body.presenting #bar,body.presenting #panel,body.presenti
 <div id="volbar" class="glass"><div id="vbhead"><div class="vbt"><b>Télécommande</b><span id="mdot2"></span></div><button id="vbnuit" aria-label="Mode nuit"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><button id="vbplie" aria-label="Replier le panneau"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div><div class="seg" id="mtab2"><button data-v="dessin" class="on">Dessiner</button><button data-v="pilote">Piloter l’écran</button></div><div class="vb-modes"><button data-vm="nav" title="Déplacer la vue"><svg class="i" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5v-2a1.5 1.5 0 0 1 3 0V12M14 10.5a1.5 1.5 0 0 1 3 0V12M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4.5 15a1.5 1.5 0 0 1 2.5-1.7L8 15"/></svg><span>Vue</span></button><button data-vm="rect"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg><span>Rectangle</span></button><button data-vm="poly"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 6-3 10H7L4 9z"/></svg><span>Polygone</span></button><button data-vm="push"><svg class="i" viewBox="0 0 24 24"><path d="M5 20h14M7 20v-8h10v8"/><path d="M12 3v7M9 6l3-3 3 3"/></svg><span>Pousser</span></button><button data-vm="move"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span>Déplacer</span></button><button data-vm="demol"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Retirer</span></button><button data-vm="arbre"><svg class="i" viewBox="0 0 24 24"><path d="M12 21v-6"/><path d="M12 15a5 5 0 0 0 4.5-7.2A4.5 4.5 0 0 0 8 6.5 4.5 4.5 0 0 0 7.5 15z"/></svg><span>Arbre</span></button><button id="vbfin" class="vb-fin" title="Terminer"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><span>Terminer</span></button></div><div id="vbinfo"></div></div>
 <div id="mtop" class="glass"><div><b>Télécommande</b><small id="mtitre"></small></div><span id="mdot"></span><div class="seg" id="mtab"><button data-v="dessin" class="on">Dessiner</button><button data-v="pilote">Piloter l’écran</button></div></div>
 <div id="mpil" class="glass"></div>
-<canvas id="mgrille"></canvas><div id="mechelle"><i></i><span></span></div>
+<canvas id="mgrille"></canvas><canvas id="mregle"></canvas><div id="mechelle"><div class="ct-h"><b>collab.Bau</b><small id="ctdate"></small></div><div class="ct-p" id="ctprojet">Esquisse</div><div class="ct-e"><i></i><span></span></div></div>
 <div id="vcube"><div class="vcs"><div class="vcc"><div class="f fh" data-f="haut">Dessus</div><div class="f fs" data-f="s">Sud</div><div class="f fn" data-f="n">Nord</div><div class="f fe" data-f="e">Est</div><div class="f fo" data-f="o">Ouest</div><div class="f fb">·</div></div></div><button id="vc3d">3D</button><button id="vcplan">Plan</button></div>
 <div id="vsignes"><button data-s="moins" aria-label="Retirer un étage"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button data-s="plus" aria-label="Ajouter un étage"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>
 <div id="qrdlg"><div class="qrc glass"><button id="qrx" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Télécommande</h3><p>Scannez ce code avec un iPhone ou un iPad pour dessiner des volumes et piloter cet écran.</p><div id="qrimg"></div><div class="copy"><input class="field" id="qrlien" readonly><button class="chipb" id="qrcopy">Copier</button></div><p class="hint" id="qrnb"></p></div></div>
@@ -510,7 +530,7 @@ controls.addEventListener('change',req);
 const skyTex={};
 function gradient(top,bottom){const k=top+bottom;if(skyTex[k])return skyTex[k];const c=document.createElement('canvas');c.width=2;c.height=256;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,top);g.addColorStop(1,bottom);x.fillStyle=g;x.fillRect(0,0,2,256);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return skyTex[k]=t}
 const BGS={auto:['Auto',null],blanc:['Blanc','#ffffff'],clair:['Gris','#ededeb'],ciel:['Ciel',['#a9c9e8','#eef3f6']],aube:['Aube',['#f3c9a8','#f6efe6']],sombre:['Nuit','#17191c']};
-function sceneBg(){if(EST_MANETTE){const c=S.nuit?'#1d2127':'#fbfbf8';scene.background=new THREE.Color(c);document.documentElement.style.background=document.body.style.background=c;document.body.classList.toggle('nuit',!!S.nuit);req();return}let v=BGS[S.env.bg]?.[1];if(!v)v=ST().bg||(isDark()?'#1c1c1c':'#ededeb');
+function sceneBg(){if(EST_MANETTE){const c=S.nuit?'#173f6b':'#f4efe3';scene.background=papier(S.nuit);document.documentElement.style.background=document.body.style.background=c;document.body.classList.toggle('nuit',!!S.nuit);req();return}let v=BGS[S.env.bg]?.[1];if(!v)v=ST().bg||(isDark()?'#1c1c1c':'#ededeb');
   scene.background=Array.isArray(v)?gradient(v[0],v[1]):new THREE.Color(v);
   // la bande que l'iPhone laisse parfois en bas prend la couleur du bas de la scène : elle ne se voit plus
   const bas=Array.isArray(v)?v[1]:v;document.documentElement.style.background=bas;document.body.style.background=bas;req()}
@@ -2117,6 +2137,24 @@ function pilote(){const vs=typeof sortedViews==='function'?sortedViews():views;
 $('#mpil').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const c={k:b.dataset.c};if(b.dataset.d)c.d=+b.dataset.d;if(b.dataset.f)c.f=+b.dataset.f;if(b.dataset.v)c.v=b.dataset.v;if(b.dataset.id)c.id=b.dataset.id;envoyerCmd(c)});
 $('#mpil').addEventListener('input',e=>{if(e.target.id==='mhr'){S.env.hour=+e.target.value;$('#mhl').textContent=hhmm(S.env.hour);clearTimeout(MAN.th);MAN.th=setTimeout(()=>envoyerCmd({k:'heure',h:S.env.hour}),120)}});
 $('#mtab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#mtab button').forEach(x=>x.classList.toggle('on',x===b));document.body.classList.toggle('pilote',b.dataset.v==='pilote');if(b.dataset.v==='pilote')pilote()});
+/* planche à dessin : papier à grain (jour) ou tirage bleu (nuit) */
+function papier(nuit){const PAPIERS=window.__pap||(window.__pap={}),k=nuit?'n':'j';if(PAPIERS[k])return PAPIERS[k];const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');
+  x.fillStyle=nuit?'#173f6b':'#f4efe3';x.fillRect(0,0,1024,1024);const im=x.getImageData(0,0,1024,1024),d=im.data;
+  for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*(nuit?10:9),f=(Math.random()<.004)?(nuit?14:-12):0;d[i]+=n+f;d[i+1]+=n+f;d[i+2]+=n*.8+f}
+  x.putImageData(im,0,0);const g=x.createRadialGradient(512,512,200,512,512,760);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,nuit?'rgba(0,0,20,.28)':'rgba(120,95,50,.10)');x.fillStyle=g;x.fillRect(0,0,1024,1024);
+  return PAPIERS[k]=new THREE.CanvasTexture(c)}
+/* règles graduées en haut et à gauche, calées sur le quadrillage (vue en plan) */
+function regles(pas){const cv=$('#mregle'),dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=VH();if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);if(!MAN.plan)return;
+  const pan=document.body.classList.contains('replie')?76:Math.min(300,innerWidth*.86),L=pan,E=22,nuit=!!S.nuit,enc=nuit?'#e8f1ff':'#3c4250',fond=nuit?'rgba(16,48,86,.92)':'rgba(250,247,238,.94)';
+  x.fillStyle=fond;x.fillRect(L,0,w-L,E);x.fillRect(L,0,E,h);x.strokeStyle=enc;x.lineWidth=1;x.beginPath();x.moveTo(L,E+.5);x.lineTo(w,E+.5);x.moveTo(L+E+.5,0);x.lineTo(L+E+.5,h);x.stroke();
+  const y0=groundY(),sc=(X,Z)=>{const q=new THREE.Vector3(X,y0,Z).project(cam);return[(q.x+1)/2*w,(1-q.y)/2*h]};
+  const a=plSol({clientX:L+E,clientY:E}),b=plSol({clientX:w,clientY:h});if(!a||!b)return;
+  x.font='600 9.5px ui-monospace,Menlo,monospace';x.fillStyle=enc;x.strokeStyle=enc;x.textBaseline='middle';
+  for(let i=Math.ceil(Math.min(a.x,b.x)/pas);i<=Math.floor(Math.max(a.x,b.x)/pas);i++){const p=sc(i*pas,a.z);if(p[0]<L+E)continue;const m=i%5===0;x.beginPath();x.moveTo(p[0]+.5,E);x.lineTo(p[0]+.5,E-(m?10:5));x.stroke();if(m&&i%10===0){x.textAlign='left';x.fillText(String(i*pas),p[0]+3,7)}}
+  for(let j=Math.ceil(Math.min(a.z,b.z)/pas);j<=Math.floor(Math.max(a.z,b.z)/pas);j++){const p=sc(a.x,j*pas);if(p[1]<E)continue;const m=j%5===0;x.beginPath();x.moveTo(L+E,p[1]+.5);x.lineTo(L+E-(m?10:5),p[1]+.5);x.stroke();
+    if(m&&j%10===0){x.save();x.translate(L+8,p[1]-3);x.rotate(-Math.PI/2);x.textAlign='left';x.fillText(String(-j*pas),0,0);x.restore()}}
+  x.fillStyle=nuit?'#0f2c50':'#e5ddc9';x.fillRect(L,0,E,E)}
 /* papier à carreaux posé sur le sol, dans la scène 3D : le pas s'adapte au zoom (1, 2, 5, 10… m), un trait plus marqué tous les 5 carreaux */
 const GR={g:null,cle:''};
 function grille(){const w=innerWidth,h=VH(),y0=groundY(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),-y0),pts=[];
@@ -2124,15 +2162,15 @@ function grille(){const w=innerWidth,h=VH(),y0=groundY(),pl=new THREE.Plane(new 
   if(pts.length<5){const t=controls.target,d=Math.max(30,cam.position.distanceTo(t)*2);pts.length=0;pts.push(new THREE.Vector3(t.x-d,0,t.z-d),new THREE.Vector3(t.x+d,0,t.z+d),new THREE.Vector3(t.x,0,t.z),new THREE.Vector3(t.x-d,0,t.z+d),new THREE.Vector3(t.x+d,0,t.z-d))}let mnx=Math.min(...pts.map(p=>p.x)),mxx=Math.max(...pts.map(p=>p.x)),mnz=Math.min(...pts.map(p=>p.z)),mxz=Math.max(...pts.map(p=>p.z));
   const larg=Math.min(mxx-mnx,mxz-mnz)||1,ppm=Math.min(w,h)/larg;let pas=1;for(const s2 of [1,2,5,10,20,50,100,200,500,1000]){pas=s2;if(s2*ppm>=18)break}
   const m=pas*10;mnx=Math.floor((mnx-(mxx-mnx)*.5)/m)*m;mxx=Math.ceil((mxx+(mxx-mnx)*.5)/m)*m;mnz=Math.floor((mnz-(mxz-mnz)*.5)/m)*m;mxz=Math.ceil((mxz+(mxz-mnz)*.5)/m)*m;
-  const e=$('#mechelle');e.querySelector('i').style.width=e.querySelector('i').style.height=Math.max(8,Math.min(40,pas*ppm))+'px';e.querySelector('span').textContent='1 carreau = '+(pas>=1000?pas/1000+' km':pas+' m');
+  regles(pas);const e=$('#mechelle .ct-e');e.querySelector('i').style.width=e.querySelector('i').style.height=Math.max(8,Math.min(40,pas*ppm))+'px';$('#ctprojet').textContent=P.meta&&P.meta.titre?P.meta.titre:'Esquisse';$('#ctdate').textContent=new Date().toLocaleDateString('fr-CH');e.querySelector('span').textContent='1 carreau = '+(pas>=1000?pas/1000+' km':pas+' m');
   const cle=[pas,mnx,mxx,mnz,mxz,y0.toFixed(2),!!S.nuit].join();if(cle===GR.cle)return;GR.cle=cle;
   if(GR.g){scene.remove(GR.g);GR.g.children.forEach(c=>c.geometry.dispose())}
   const mi=[],ma=[],y=y0+.06;if((mxx-mnx)/pas>1500||(mxz-mnz)/pas>1500)return;
   for(let x=Math.round(mnx/pas);x<=Math.round(mxx/pas);x++)(x%5===0?ma:mi).push(x*pas,y,mnz,x*pas,y,mxz);
   for(let z=Math.round(mnz/pas);z<=Math.round(mxz/pas);z++)(z%5===0?ma:mi).push(mnx,y,z*pas,mxx,y,z*pas);
   GR.g=new THREE.Group();const nuit=!!S.nuit;
-  for(const [a,op] of [[mi,nuit?.13:.16],[ma,nuit?.28:.34]]){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));
-    const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:nuit?'#cfd8e6':'#5a648c',transparent:true,opacity:op,depthWrite:false}));l.renderOrder=1;GR.g.add(l)}
+  for(const [a,op,co] of [[mi,nuit?.16:.32,nuit?'#d9e8ff':'#7fb3c9'],[ma,nuit?.34:.55,nuit?'#eef5ff':'#4f8fae']]){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));
+    const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:co,transparent:true,opacity:op,depthWrite:false}));l.renderOrder=1;GR.g.add(l)}
   scene.add(GR.g)}
 /* la maquette reste visible en plan, très atténuée, pour ne pas gêner le dessin */
 window.__manFade=()=>{if(!MAN.on)return;for(const o of objs){const ctx=CTX.objs.includes(o),op=!ctx?.3:/^Terrain/.test(o.cat)?.55:.42;for(const m of [o.front,o.sf].filter(Boolean)){let mt=m.material;if(!mt)continue;if(!(Array.isArray(mt)?mt[0]:mt).userData.fade){m.material=mt=Array.isArray(mt)?mt.map(q=>{const c=q.clone();c.userData.fade=1;return c}):Object.assign(mt.clone(),{});(Array.isArray(mt)?mt:[mt]).forEach(q=>q.userData.fade=1)}(Array.isArray(mt)?mt:[mt]).forEach(q=>{q.transparent=true;q.opacity=op;q.depthWrite=false})}o.noBack=true;if(o.back)o.back.visible=false;if(o.edges&&!o.edges.userData.fade){o.edges.userData.fade=1;o.edges.material=o.edges.material.clone();o.edges.material.transparent=true;o.edges.material.opacity=.25}}
